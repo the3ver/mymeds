@@ -40,8 +40,8 @@ jobs:
           elif [ -f "mymeds-release-key.keystore" ]; then
             echo "Using existing repository keystore..."
           else
-            echo "Generating fallback keystore..."
-            keytool -genkeypair -v -keystore mymeds-release-key.keystore -alias mymeds -keyalg RSA -keysize 2048 -validity 10000 -storepass 'REMOVED-LEAKED-PASSWORD' -keypass 'REMOVED-LEAKED-PASSWORD' -dname 'CN=MyMeds, OU=MyMeds, O=MyMeds, L=Berlin, ST=Berlin, C=DE'
+            echo "Restoring preconfigured release keystore..."
+            echo "REMOVED-LEAKED-KEYSTORE" | base64 --decode > mymeds-release-key.keystore
           fi
 
       - name: Install Bubblewrap CLI
