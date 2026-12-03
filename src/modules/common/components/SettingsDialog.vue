@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch, nextTick } from 'vue';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as dataService from '../utils/dataService';
 import * as biometricService from '../utils/biometricSessionService';
@@ -52,6 +52,15 @@ const notificationPermission = ref('default');
 const timeOptions = reminderService.generateHalfHourOptions();
 const testNotificationSnackbar = ref(false);
 const permissionDeniedSnackbar = ref(false);
+// Native Android alarms (MyMeds app only): times last handed to the native scheduler
+const isNativeApp = ref(false);
+const nativeTimes = ref(null);
+const currentNativeTimes = computed(() =>
+  reminderService.nativeReminderTimes({ enabled: reminderEnabled.value, slots: reminderSlots.value })
+);
+const nativeOutOfSync = computed(
+  () => isNativeApp.value && currentNativeTimes.value.join(',') !== (nativeTimes.value || []).join(',')
+);
 
 // Haptics State
 const isHapticsSupported = ref(false);
@@ -124,6 +133,8 @@ async function loadSettings() {
     const reminders = await dataService.getReminderSettings();
     reminderEnabled.value = !!reminders.enabled;
     reminderSlots.value = Array.isArray(reminders.slots) ? JSON.parse(JSON.stringify(reminders.slots)) : [];
+    isNativeApp.value = reminderService.isMyMedsAndroidApp();
+    nativeTimes.value = Array.isArray(reminders.nativeTimes) ? [...reminders.nativeTimes] : null;
 
     // Check storage persistence & quota
     await loadStorageInfo();
@@ -144,12 +155,29 @@ async function saveReminderConfig() {
   await dataService.saveReminderSettings({
     ...current,
     enabled: reminderEnabled.value,
-    slots: Array.isArray(reminderSlots.value) ? JSON.parse(JSON.stringify(reminderSlots.value)) : []
+    slots: Array.isArray(reminderSlots.value) ? JSON.parse(JSON.stringify(reminderSlots.value)) : [],
+    nativeTimes: nativeTimes.value ? [...nativeTimes.value] : null
   });
+}
+
+// Must run synchronously inside the click handler: Chrome opens intent:// only during a user gesture.
+function sendToNative(times) {
+  reminderService.sendToNativeScheduler(times, language.value);
+  nativeTimes.value = [...times];
+}
+
+async function transferToNative() {
+  sendToNative(currentNativeTimes.value);
+  // The native alarms replace the periodic sync; keeping both would notify twice
+  await reminderService.unregisterPeriodicSync();
+  await saveReminderConfig();
 }
 
 async function toggleReminders(val) {
   if (isLoadingSettings) return;
+  if (!val && isNativeApp.value && nativeTimes.value?.length) {
+    sendToNative([]);
+  }
   if (val) {
     let perm = notificationPermission.value;
     if (perm !== 'granted') {
@@ -163,7 +191,11 @@ async function toggleReminders(val) {
       return;
     }
     reminderEnabled.value = true;
-    await reminderService.registerPeriodicSync();
+    if (!isNativeApp.value) {
+      // Outside the MyMeds app no native alarms can ring: hand delivery back to the web path
+      nativeTimes.value = null;
+      await reminderService.registerPeriodicSync();
+    }
     await saveReminderConfig();
   } else {
     reminderEnabled.value = false;
@@ -251,6 +283,9 @@ watch(hapticsEnabled, (val) => {
 });
 
 const resetSettings = async () => {
+  if (isNativeApp.value && nativeTimes.value?.length) {
+    sendToNative([]);
+  }
   // Reset values to defaults
   language.value = 'de';
   displayMode.value = 'pills';
@@ -284,7 +319,8 @@ const resetSettings = async () => {
     dataService.saveReminderSettings({
       enabled: false,
       slots: reminderSlots.value,
-      lastNotified: {}
+      lastNotified: {},
+      nativeTimes: nativeTimes.value ? [...nativeTimes.value] : null
     }),
     reminderService.unregisterPeriodicSync()
   ]);
@@ -484,8 +520,24 @@ const close = () => {
 
             <!-- Slot Configuration (Visible when enabled) -->
             <div v-if="reminderEnabled" class="pl-2">
+              <!-- MyMeds Android app: native exact alarms -->
+              <v-alert
+                v-if="isNativeApp"
+                type="info"
+                variant="tonal"
+                density="compact"
+                class="mb-3 native-alarm-info"
+                icon="mdi-alarm"
+              >
+                <div class="text-subtitle-2 font-weight-bold mb-1">
+                  {{ t('reminders.nativeTitle') }}
+                </div>
+                <div class="text-caption">
+                  {{ t('reminders.nativeText') }}
+                </div>
+              </v-alert>
               <!-- Android Battery Optimization Guidance -->
-              <v-alert type="info" variant="tonal" density="compact" class="mb-3" icon="mdi-battery-sync">
+              <v-alert v-else type="info" variant="tonal" density="compact" class="mb-3" icon="mdi-battery-sync">
                 <div class="text-subtitle-2 font-weight-bold mb-1">
                   {{ t('reminders.batteryOptimizationTitle') }}
                 </div>
@@ -587,6 +639,23 @@ const close = () => {
                   {{ t('reminders.sendTest') }}
                 </v-btn>
               </div>
+            </div>
+
+            <!-- Hand the times to the native alarm scheduler (also needed after switching off) -->
+            <div v-if="isNativeApp && nativeOutOfSync" class="mt-4">
+              <v-alert type="warning" variant="tonal" density="compact" class="mb-2 native-out-of-sync">
+                {{ t('reminders.nativeOutOfSync') }}
+              </v-alert>
+              <v-btn
+                variant="flat"
+                color="primary"
+                size="small"
+                prepend-icon="mdi-alarm-check"
+                class="native-transfer-btn"
+                @click="transferToNative"
+              >
+                {{ t('reminders.nativeTransfer') }}
+              </v-btn>
             </div>
           </div>
 

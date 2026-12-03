@@ -220,15 +220,6 @@
 .mdi-key-alert::before {
   content: "\F1983";
 }
-.mdi-export::before {
-  content: "\F0207";
-}
-.mdi-import::before {
-  content: "\F02FA";
-}
-.mdi-delete-sweep::before {
-  content: "\F05E9";
-}
 .mdi-view-agenda-outline::before {
   content: "\F11D8";
 }
@@ -262,6 +253,15 @@
 .mdi-lock-check-outline::before {
   content: "\F16A8";
 }
+.mdi-export::before {
+  content: "\F0207";
+}
+.mdi-import::before {
+  content: "\F02FA";
+}
+.mdi-delete-sweep::before {
+  content: "\F05E9";
+}
 .mdi-download::before {
   content: "\F01DA";
 }
@@ -282,6 +282,9 @@
 }
 .mdi-check-decagram-outline::before {
   content: "\F1740";
+}
+.mdi-prescription::before {
+  content: "\F0706";
 }
 .mdi-bell-outline::before {
   content: "\F009C";
@@ -307,11 +310,17 @@
 .mdi-package-variant-closed::before {
   content: "\F03D7";
 }
+.mdi-alarm::before {
+  content: "\F0020";
+}
 .mdi-battery-sync::before {
   content: "\F1834";
 }
 .mdi-bell-ring-outline::before {
   content: "\F009F";
+}
+.mdi-alarm-check::before {
+  content: "\F0021";
 }
 .mdi-shield-check::before {
   content: "\F0565";
@@ -387,9 +396,6 @@
 }
 .mdi-alert-outline::before {
   content: "\F002A";
-}
-.mdi-prescription::before {
-  content: "\F0706";
 }
 .mdi-sort::before {
   content: "\F04BA";

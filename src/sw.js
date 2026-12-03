@@ -107,6 +107,11 @@ async function handlePeriodicReminder() {
       db.close();
       return;
     }
+    // Native Android alarms deliver these times (a periodic sync left over from an older version would notify twice)
+    if (Array.isArray(reminderSettings.nativeTimes) && reminderSettings.nativeTimes.length > 0) {
+      db.close();
+      return;
+    }
 
     const locale = (await getFromSettings(db, 'locale')) || 'de';
     const now = new Date();

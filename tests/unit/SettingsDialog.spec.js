@@ -36,7 +36,9 @@ vi.mock('../../src/modules/common/utils/reminderService', async (importOriginal)
     requestNotificationPermission: vi.fn().mockResolvedValue('granted'),
     registerPeriodicSync: vi.fn().mockResolvedValue(true),
     unregisterPeriodicSync: vi.fn().mockResolvedValue(true),
-    sendTestNotification: vi.fn().mockResolvedValue(true)
+    sendTestNotification: vi.fn().mockResolvedValue(true),
+    isMyMedsAndroidApp: vi.fn().mockReturnValue(false),
+    sendToNativeScheduler: vi.fn()
   };
 });
 
@@ -233,6 +235,115 @@ describe('SettingsDialog.vue', () => {
     expect(document.body.textContent).toContain('Nicht eingeschränkt');
 
     wrapper.unmount();
+  });
+
+  it('returns delivery to the web path when reminders are switched on outside the app', async () => {
+    reminderService.isReminderSupported.mockReturnValue(true);
+    reminderService.isMyMedsAndroidApp.mockReturnValue(false);
+    reminderService.requestNotificationPermission.mockResolvedValue('granted');
+    dataService.getReminderSettings.mockResolvedValue({
+      enabled: false,
+      slots: [{ id: 'morning', labelKey: 'reminders.morning', time: '08:00', enabled: true }],
+      lastNotified: {},
+      nativeTimes: ['08:00']
+    });
+
+    const wrapper = mountComponent();
+    await flushPromises();
+    document.body.querySelector('.reminder-switch input').click();
+    await flushPromises();
+
+    expect(reminderService.registerPeriodicSync).toHaveBeenCalled();
+    expect(reminderService.sendToNativeScheduler).not.toHaveBeenCalled();
+    const calls = dataService.saveReminderSettings.mock.calls;
+    expect(calls[calls.length - 1][0]).toMatchObject({ enabled: true, nativeTimes: null });
+    wrapper.unmount();
+  });
+
+  describe('native Android alarms (MyMeds app)', () => {
+    const enabledSettings = (extra = {}) => ({
+      enabled: true,
+      slots: [
+        { id: 'morning', labelKey: 'reminders.morning', time: '08:00', enabled: true },
+        { id: 'night', labelKey: 'reminders.night', time: '22:00', enabled: false }
+      ],
+      lastNotified: {},
+      ...extra
+    });
+
+    beforeEach(() => {
+      reminderService.isReminderSupported.mockReturnValue(true);
+      reminderService.isMyMedsAndroidApp.mockReturnValue(true);
+      reminderService.requestNotificationPermission.mockResolvedValue('granted');
+    });
+
+    afterEach(() => {
+      reminderService.isMyMedsAndroidApp.mockReturnValue(false);
+    });
+
+    it('offers the transfer instead of the battery hint while times are not handed over', async () => {
+      dataService.getReminderSettings.mockResolvedValue(enabledSettings());
+      const wrapper = mountComponent();
+      await flushPromises();
+
+      expect(document.body.textContent).toContain('Pünktliche Erinnerungen per Android-Wecker');
+      expect(document.body.textContent).not.toContain('Wichtig für Android- / Pixel-Nutzer');
+      expect(document.body.querySelector('.native-out-of-sync')).not.toBeNull();
+      wrapper.unmount();
+    });
+
+    it('hands the enabled times to the native scheduler synchronously, stores them and stops periodic sync', async () => {
+      dataService.getReminderSettings.mockResolvedValue(enabledSettings());
+      const wrapper = mountComponent();
+      await flushPromises();
+
+      document.body.querySelector('.native-transfer-btn').click();
+      // Synchronous within the click: Chrome opens intent:// only during the user gesture
+      expect(reminderService.sendToNativeScheduler).toHaveBeenCalledWith(['08:00'], 'de');
+      await flushPromises();
+
+      expect(reminderService.unregisterPeriodicSync).toHaveBeenCalled();
+      const calls = dataService.saveReminderSettings.mock.calls;
+      expect(calls[calls.length - 1][0].nativeTimes).toEqual(['08:00']);
+      expect(document.body.querySelector('.native-transfer-btn')).toBeNull();
+      wrapper.unmount();
+    });
+
+    it('hides the transfer when the stored native times match', async () => {
+      dataService.getReminderSettings.mockResolvedValue(enabledSettings({ nativeTimes: ['08:00'] }));
+      const wrapper = mountComponent();
+      await flushPromises();
+
+      expect(document.body.querySelector('.native-transfer-btn')).toBeNull();
+      wrapper.unmount();
+    });
+
+    it('cancels the native alarms synchronously when reminders are switched off', async () => {
+      dataService.getReminderSettings.mockResolvedValue(enabledSettings({ nativeTimes: ['08:00'] }));
+      const wrapper = mountComponent();
+      await flushPromises();
+
+      document.body.querySelector('.reminder-switch input').click();
+      expect(reminderService.sendToNativeScheduler).toHaveBeenCalledWith([], 'de');
+      await flushPromises();
+
+      const calls = dataService.saveReminderSettings.mock.calls;
+      expect(calls[calls.length - 1][0]).toMatchObject({ enabled: false, nativeTimes: [] });
+      wrapper.unmount();
+    });
+
+    it('does not register the periodic sync when enabling inside the app', async () => {
+      dataService.getReminderSettings.mockResolvedValue(enabledSettings({ enabled: false }));
+      const wrapper = mountComponent();
+      await flushPromises();
+
+      document.body.querySelector('.reminder-switch input').click();
+      await flushPromises();
+
+      expect(reminderService.registerPeriodicSync).not.toHaveBeenCalled();
+      expect(document.body.querySelector('.native-transfer-btn')).not.toBeNull();
+      wrapper.unmount();
+    });
   });
 
   it('renders vaultDisplayMode section and calls saveVaultDisplayMode on change', async () => {

@@ -16,6 +16,26 @@ describe('patch-twa patchManifest', () => {
     );
   });
 
+  it('adds exact-alarm and boot permissions for native reminders', () => {
+    const xml = patchManifest(GENERATED);
+    expect(xml).toContain('<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>');
+    expect(xml).toContain('<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>');
+  });
+
+  it('registers the reminder components inside <application>', () => {
+    const xml = patchManifest(GENERATED);
+    const app = xml.slice(xml.indexOf('<application'), xml.indexOf('</application>'));
+    expect(app).toContain('android:name="org.mymeds.app.ReminderIntentActivity"');
+    expect(app).toMatch(/<data android:scheme="mymeds" android:host="reminders"\/>/);
+    expect(app).toContain('<receiver android:name="org.mymeds.app.ReminderReceiver" android:exported="false"/>');
+    expect(app).toContain('android.intent.action.BOOT_COMPLETED');
+    expect(app).toContain('android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED');
+  });
+
+  it('fails loudly when the generated manifest has no </application>', () => {
+    expect(() => patchManifest('<manifest package="x"></manifest>')).toThrow(/application/);
+  });
+
   it('is idempotent', () => {
     const once = patchManifest(GENERATED);
     expect(patchManifest(once)).toBe(once);

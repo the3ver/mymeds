@@ -113,7 +113,7 @@ onMounted(async () => {
     dataService
       .getReminderSettings()
       .then(async (reminders) => {
-        if (reminders?.enabled) {
+        if (reminderService.usesWebReminders(reminders)) {
           await reminderService.registerPeriodicSync();
           const { hasChanges, updatedLastNotified } = reminderService.evaluateDueReminders(reminders);
           if (hasChanges) {

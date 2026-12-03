@@ -103,6 +103,70 @@ describe('reminderService', () => {
     });
   });
 
+  describe('native Android scheduler hand-over', () => {
+    it('detects only the MyMeds app by its referrer and remembers it for the session', () => {
+      Object.defineProperty(document, 'referrer', { value: 'android-app://org.mymeds.twa', configurable: true });
+      expect(reminderService.isMyMedsAndroidApp()).toBe(false);
+
+      Object.defineProperty(document, 'referrer', { value: 'android-app://org.mymeds.app/', configurable: true });
+      expect(reminderService.isMyMedsAndroidApp()).toBe(true);
+
+      Object.defineProperty(document, 'referrer', { value: '', configurable: true });
+      expect(reminderService.isMyMedsAndroidApp()).toBe(true);
+    });
+
+    it('collects enabled, valid times sorted and without duplicates', () => {
+      const times = reminderService.nativeReminderTimes({
+        enabled: true,
+        slots: [
+          { time: '18:00', enabled: true },
+          { time: '08:00', enabled: true },
+          { time: '08:00', enabled: true },
+          { time: '12:00', enabled: false },
+          { time: '25:00', enabled: true },
+          { enabled: true }
+        ]
+      });
+      expect(times).toEqual(['08:00', '18:00']);
+    });
+
+    it('returns no times when reminders are off', () => {
+      expect(
+        reminderService.nativeReminderTimes({ enabled: false, slots: [{ time: '08:00', enabled: true }] })
+      ).toEqual([]);
+      expect(reminderService.nativeReminderTimes(null)).toEqual([]);
+    });
+
+    it('builds an intent URL for the app package with only times and language', () => {
+      expect(reminderService.buildNativeReminderUrl(['08:00', '20:30'], 'en')).toBe(
+        'intent://reminders?times=08:00,20:30&lang=en#Intent;scheme=mymeds;package=org.mymeds.app;end'
+      );
+      expect(reminderService.buildNativeReminderUrl([], 'fr')).toBe(
+        'intent://reminders?times=&lang=de#Intent;scheme=mymeds;package=org.mymeds.app;end'
+      );
+    });
+  });
+
+  describe('usesWebReminders', () => {
+    it('is off when reminders are disabled', () => {
+      expect(reminderService.usesWebReminders({ enabled: false })).toBe(false);
+      expect(reminderService.usesWebReminders(null)).toBe(false);
+    });
+
+    it('stays off once times were handed to native alarms, even if the app is not detected', () => {
+      // Chrome may restore a killed TWA tab without referrer and session flag
+      Object.defineProperty(document, 'referrer', { value: '', configurable: true });
+      expect(reminderService.isMyMedsAndroidApp()).toBe(false);
+      expect(reminderService.usesWebReminders({ enabled: true, nativeTimes: ['08:00'] })).toBe(false);
+    });
+
+    it('delivers via the web path when no times were handed over', () => {
+      expect(reminderService.usesWebReminders({ enabled: true, nativeTimes: [] })).toBe(true);
+      expect(reminderService.usesWebReminders({ enabled: true, nativeTimes: null })).toBe(true);
+      expect(reminderService.usesWebReminders({ enabled: true })).toBe(true);
+    });
+  });
+
   describe('evaluateDueReminders', () => {
     it('returns no due slots if reminders are disabled', () => {
       const settings = {

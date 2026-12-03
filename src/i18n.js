@@ -355,7 +355,7 @@ export const messages = {
         reminders: {
           title: 'Intake Reminders',
           content:
-            'In Settings > Daily Reminders, MyMeds sends notifications for medication intake on this device. Pick standard times (morning, noon, evening, night) or add custom times. "Send test notification" checks that notifications arrive.\nNotifications are generic and contain no medication names.\nAndroid: Allow notifications for MyMeds. For reliable reminders in the background, set battery usage to "Unrestricted" (App info > Battery usage).'
+            'In Settings > Daily Reminders, MyMeds sends notifications for medication intake on this device. Pick standard times (morning, noon, evening, night) or add custom times. "Send test notification" checks that notifications arrive.\nNotifications are generic and contain no medication names.\nAndroid: Allow notifications for MyMeds. In the MyMeds Android app, tap "Hand times to Android" after each change and allow "Alarms & reminders": the reminders then ring as Android alarms on time. In the browser, set battery usage to "Unrestricted" (App info > Battery usage) for more reliable reminders.'
         },
         calendar: {
           title: 'Health Calendar & ICS Export',
@@ -583,7 +583,12 @@ export const messages = {
       notificationBody: 'Reminder: Time for your medication.',
       batteryOptimizationTitle: 'Important for Android / Pixel users',
       batteryOptimizationText:
-        'To ensure reminders arrive reliably on time in the background, set battery usage for MyMeds to "Unrestricted" in Android App Info (App info -> Battery usage -> Unrestricted).'
+        'To ensure reminders arrive reliably on time in the background, set battery usage for MyMeds to "Unrestricted" in Android App Info (App info -> Battery usage -> Unrestricted).',
+      nativeTitle: 'On-time reminders via the Android alarm',
+      nativeText:
+        'The MyMeds app schedules your reminder times as Android alarms, so they ring on time even while the phone sleeps. The first time, Android opens the "Alarms & reminders" setting: allow it for MyMeds.',
+      nativeOutOfSync: 'Changed times are not yet handed to the Android alarm.',
+      nativeTransfer: 'Hand times to Android'
     },
     prescription: {
       open: 'Prescriptions needed until a date',
@@ -985,7 +990,7 @@ export const messages = {
         reminders: {
           title: 'Einnahme-Erinnerungen',
           content:
-            'Unter Einstellungen > Tägliche Erinnerungen schickt MyMeds auf diesem Gerät Benachrichtigungen zur Einnahme. Wähle Standardzeiten (morgens, mittags, abends, nachts) oder füge eigene Uhrzeiten hinzu. "Test-Benachrichtigung senden" prüft, ob Benachrichtigungen ankommen.\nDie Benachrichtigungen sind allgemein gehalten und nennen keine Medikamente.\nAndroid: Erlaube Benachrichtigungen für MyMeds. Damit Erinnerungen auch im Hintergrund pünktlich kommen, stelle die Akkunutzung auf "Nicht eingeschränkt" (App-Info > Akkunutzung).'
+            'Unter Einstellungen > Tägliche Erinnerungen schickt MyMeds auf diesem Gerät Benachrichtigungen zur Einnahme. Wähle Standardzeiten (morgens, mittags, abends, nachts) oder füge eigene Uhrzeiten hinzu. "Test-Benachrichtigung senden" prüft, ob Benachrichtigungen ankommen.\nDie Benachrichtigungen sind allgemein gehalten und nennen keine Medikamente.\nAndroid: Erlaube Benachrichtigungen für MyMeds. In der MyMeds-Android-App tippe nach jeder Änderung auf "Uhrzeiten an Android übertragen" und erlaube "Wecker und Erinnerungen": Dann kommen die Erinnerungen als Android-Wecker pünktlich. Im Browser hilft die Akkunutzung "Nicht eingeschränkt" (App-Info > Akkunutzung).'
         },
         calendar: {
           title: 'Gesundheitskalender & ICS-Export',
@@ -1214,7 +1219,12 @@ export const messages = {
       notificationBody: 'Erinnerung: Zeit für deine Medikamente.',
       batteryOptimizationTitle: 'Wichtig für Android- / Pixel-Nutzer',
       batteryOptimizationText:
-        'Damit Erinnerungen im Hintergrund zuverlässig pünktlich ankommen, stelle in den Android-App-Einstellungen die Akkunutzung für MyMeds auf „Nicht eingeschränkt“ (App-Info -> Akkunutzung der App -> Nicht eingeschränkt).'
+        'Damit Erinnerungen im Hintergrund zuverlässig pünktlich ankommen, stelle in den Android-App-Einstellungen die Akkunutzung für MyMeds auf „Nicht eingeschränkt“ (App-Info -> Akkunutzung der App -> Nicht eingeschränkt).',
+      nativeTitle: 'Pünktliche Erinnerungen per Android-Wecker',
+      nativeText:
+        'Die MyMeds-App plant deine Erinnerungszeiten als Android-Wecker ein, damit sie auch bei schlafendem Handy pünktlich kommen. Beim ersten Mal öffnet Android die Einstellung „Wecker und Erinnerungen“: erlaube sie für MyMeds.',
+      nativeOutOfSync: 'Geänderte Uhrzeiten sind noch nicht an den Android-Wecker übertragen.',
+      nativeTransfer: 'Uhrzeiten an Android übertragen'
     },
     prescription: {
       open: 'Rezeptbedarf bis zu einem Datum',
