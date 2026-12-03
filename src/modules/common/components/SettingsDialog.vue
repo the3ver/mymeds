@@ -173,6 +173,15 @@ async function transferToNative() {
   await saveReminderConfig();
 }
 
+// Hand every change of the enabled times to the native alarms right away. The change comes from
+// a click or a selection, so Chrome still treats the intent:// navigation as user-initiated.
+// The transfer button stays as a fallback for when the app was not recognized at that moment.
+watch(currentNativeTimes, (times) => {
+  if (isLoadingSettings || !isNativeApp.value || !reminderEnabled.value) return;
+  if (times.join(',') === (nativeTimes.value || []).join(',')) return;
+  transferToNative();
+});
+
 async function toggleReminders(val) {
   if (isLoadingSettings) return;
   if (!val && isNativeApp.value && nativeTimes.value?.length) {
