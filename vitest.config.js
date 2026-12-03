@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, configDefaults } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
 
@@ -11,6 +11,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './tests/setup.js',
+    // Other agent sessions keep full repo copies there; their tests must not run here
+    exclude: [...configDefaults.exclude, '.claude/worktrees/**'],
     // This is the key change: force Vuetify to be transformed by Vite during tests
     server: {
       deps: {
