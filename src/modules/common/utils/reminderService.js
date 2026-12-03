@@ -1,4 +1,6 @@
 export const PERIODIC_SYNC_TAG = 'daily-med-reminder';
+export const ANDROID_PACKAGE = 'org.mymeds.app';
+const NATIVE_APP_FLAG = 'is_mymeds_android_app';
 export const LOOKBACK_MINUTES = 120; // Allow trigger within 2 hours of scheduled time
 
 /**
@@ -49,6 +51,74 @@ export function isTwaEnvironment() {
   const isStandalone =
     typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
   return isStandalone;
+}
+
+/**
+ * True only inside MyMeds' own Android app (TWA org.mymeds.app), which ships the native
+ * alarm scheduler. Chrome sets the referrer to android-app://<package> on launch; the flag
+ * survives reloads within the session. A WebAPK or browser tab has no native side.
+ * @returns {boolean}
+ */
+export function isMyMedsAndroidApp() {
+  if (typeof document === 'undefined') return false;
+  try {
+    if (document.referrer && document.referrer.startsWith(`android-app://${ANDROID_PACKAGE}`)) {
+      sessionStorage.setItem(NATIVE_APP_FLAG, 'true');
+      return true;
+    }
+    return sessionStorage.getItem(NATIVE_APP_FLAG) === 'true';
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * Times ('HH:mm', sorted, unique) the native scheduler should ring at. Empty = reminders off.
+ * @param {{enabled?: boolean, slots?: Array<{time?: string, enabled?: boolean}>}} reminderSettings
+ * @returns {string[]}
+ */
+export function nativeReminderTimes(reminderSettings) {
+  if (!reminderSettings?.enabled || !Array.isArray(reminderSettings.slots)) return [];
+  const times = reminderSettings.slots
+    .filter((s) => s.enabled && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time || ''))
+    .map((s) => s.time);
+  return [...new Set(times)].sort();
+}
+
+/**
+ * Intent URL that hands the reminder times to the native app (ReminderIntentActivity).
+ * Contains only times and language, never medication data.
+ * @param {string[]} times
+ * @param {string} lang
+ * @returns {string}
+ */
+export function buildNativeReminderUrl(times, lang) {
+  const query = `times=${times.join(',')}&lang=${lang === 'en' ? 'en' : 'de'}`;
+  return `intent://reminders?${query}#Intent;scheme=mymeds;package=${ANDROID_PACKAGE};end`;
+}
+
+/**
+ * Whether the web path (periodic sync + check on app start) should deliver reminders.
+ * Once times were handed to the native alarms, the web path would notify a second time.
+ * Deliberately independent of isMyMedsAndroidApp(): after Chrome restores a killed tab the
+ * referrer can be empty, and a missed detection must not cause duplicate notifications.
+ * Switching reminders on outside the app clears nativeTimes and so returns to the web path.
+ * @param {{enabled?: boolean, nativeTimes?: string[] | null} | null | undefined} reminderSettings
+ * @returns {boolean}
+ */
+export function usesWebReminders(reminderSettings) {
+  if (!reminderSettings?.enabled) return false;
+  return !(Array.isArray(reminderSettings.nativeTimes) && reminderSettings.nativeTimes.length > 0);
+}
+
+/**
+ * Sends the times to the native scheduler. Chrome opens intent:// URLs only during a
+ * user gesture, so call this synchronously from a click handler, before any await.
+ * @param {string[]} times
+ * @param {string} lang
+ */
+export function sendToNativeScheduler(times, lang) {
+  window.location.href = buildNativeReminderUrl(times, lang);
 }
 
 /**

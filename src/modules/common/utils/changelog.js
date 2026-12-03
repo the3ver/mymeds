@@ -5,6 +5,24 @@
 
 export const changelog = [
   {
+    version: '1.10.31',
+    date: '2026-12-03',
+    title: {
+      de: 'Pünktliche Erinnerungen in der Android-App',
+      en: 'On-Time Reminders in the Android App'
+    },
+    highlights: {
+      de: [
+        'Die Android-App plant Einnahme-Erinnerungen als Wecker ein, sie kommen jetzt auch bei schlafendem Handy pünktlich',
+        'Einstellungen > Tägliche Erinnerungen: "Uhrzeiten an Android übertragen" und einmal "Wecker und Erinnerungen" erlauben'
+      ],
+      en: [
+        'The Android app schedules intake reminders as alarms, so they now arrive on time even while the phone sleeps',
+        'Settings > Daily Reminders: tap "Hand times to Android" and allow "Alarms & reminders" once'
+      ]
+    }
+  },
+  {
     version: '1.10.30',
     date: '2026-11-27',
     title: {
