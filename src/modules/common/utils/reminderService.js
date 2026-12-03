@@ -64,9 +64,19 @@ export function isMyMedsAndroidApp() {
   try {
     if (document.referrer && document.referrer.startsWith(`android-app://${ANDROID_PACKAGE}`)) {
       sessionStorage.setItem(NATIVE_APP_FLAG, 'true');
+      // eslint-disable-next-line no-restricted-globals -- device-local app flag, no user data
+      localStorage.setItem(NATIVE_APP_FLAG, 'true');
       return true;
     }
-    return sessionStorage.getItem(NATIVE_APP_FLAG) === 'true';
+    if (sessionStorage.getItem(NATIVE_APP_FLAG) === 'true') return true;
+    // The referrer is missing after Chrome restores the app or it is opened from a notification.
+    // Once seen on this device, a standalone window is the app; a browser tab never is.
+    const isStandalone =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(display-mode: standalone)').matches;
+    // eslint-disable-next-line no-restricted-globals -- device-local app flag, no user data
+    return isStandalone && localStorage.getItem(NATIVE_APP_FLAG) === 'true';
   } catch (e) {
     return false;
   }

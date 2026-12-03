@@ -115,6 +115,22 @@ describe('reminderService', () => {
       expect(reminderService.isMyMedsAndroidApp()).toBe(true);
     });
 
+    it('recognizes the app without referrer in a standalone window once seen on the device', () => {
+      const originalMatchMedia = window.matchMedia;
+      Object.defineProperty(document, 'referrer', { value: 'android-app://org.mymeds.app/', configurable: true });
+      expect(reminderService.isMyMedsAndroidApp()).toBe(true);
+      // New session (Chrome restored the app, or it was opened from a notification)
+      sessionStorage.clear();
+      Object.defineProperty(document, 'referrer', { value: '', configurable: true });
+
+      window.matchMedia = vi.fn().mockImplementation(() => ({ matches: false }));
+      expect(reminderService.isMyMedsAndroidApp()).toBe(false);
+
+      window.matchMedia = vi.fn().mockImplementation((query) => ({ matches: query === '(display-mode: standalone)' }));
+      expect(reminderService.isMyMedsAndroidApp()).toBe(true);
+      window.matchMedia = originalMatchMedia;
+    });
+
     it('collects enabled, valid times sorted and without duplicates', () => {
       const times = reminderService.nativeReminderTimes({
         enabled: true,
