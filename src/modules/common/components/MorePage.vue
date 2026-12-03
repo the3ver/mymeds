@@ -3,10 +3,8 @@ import { ref, defineAsyncComponent } from 'vue';
 import { useTheme } from 'vuetify';
 import { useI18n } from 'vue-i18n';
 import * as dataService from '../utils/dataService';
-import { checkForAppUpdates, applyUpdateAndReload } from '../utils/updateService';
-import { showSnackbar } from '../utils/snackbarService';
+import { useAppUpdateCheck } from '../utils/useAppUpdateCheck';
 import AboutDialog from './AboutDialog.vue';
-import packageJson from '../../../../package.json';
 
 const SettingsDialog = defineAsyncComponent(() => import('./SettingsDialog.vue'));
 const SyncDialog = defineAsyncComponent(() => import('./SyncDialog.vue'));
@@ -22,8 +20,7 @@ const syncDialog = ref(false);
 const helpDialog = ref(false);
 const aboutDialog = ref(false);
 const databases = ref([]);
-const isCheckingUpdates = ref(false);
-const appVersion = packageJson.version;
+const { isCheckingUpdates, checkUpdates: handleCheckUpdates, appVersion } = useAppUpdateCheck();
 
 async function loadDatabasesForSync() {
   try {
@@ -42,32 +39,6 @@ function toggleTheme(isDark) {
 async function openSync() {
   await loadDatabasesForSync();
   syncDialog.value = true;
-}
-
-async function handleCheckUpdates() {
-  if (isCheckingUpdates.value) return;
-  isCheckingUpdates.value = true;
-
-  const [res] = await Promise.all([checkForAppUpdates(), new Promise((resolve) => setTimeout(resolve, 400))]);
-  isCheckingUpdates.value = false;
-
-  if (res.status === 'update_ready') {
-    showSnackbar({
-      text: t('updates.updateReady'),
-      color: 'primary',
-      timeout: -1,
-      actionText: t('updates.reloadNow'),
-      onAction: () => applyUpdateAndReload(res.registration)
-    });
-  } else if (res.status === 'update_found') {
-    showSnackbar({ text: t('updates.updateFound'), color: 'info' });
-  } else if (res.status === 'offline') {
-    showSnackbar({ text: t('updates.offline'), color: 'warning' });
-  } else if (res.status === 'error') {
-    showSnackbar({ text: t('updates.error'), color: 'error' });
-  } else {
-    showSnackbar({ text: t('updates.upToDate', { version: appVersion }), color: 'success' });
-  }
 }
 </script>
 

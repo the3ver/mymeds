@@ -5,7 +5,17 @@ import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'android-build/**', 'dev-dist/**', '.agents/**', '**/*.ts'] },
+  {
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'android-build/**',
+      'dev-dist/**',
+      '.agents/**',
+      '.claude/worktrees/**',
+      '**/*.ts'
+    ]
+  },
 
   js.configs.recommended,
   ...pluginVue.configs['flat/essential'],
