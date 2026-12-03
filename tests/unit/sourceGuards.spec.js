@@ -62,7 +62,8 @@ describe('source guards', () => {
   });
 
   it('deploys Pages in its own job with a retry (deploy-pages may not see a just-uploaded artifact)', () => {
-    const yml = readFileSync(join(ROOT, '.github/workflows/release.yml'), 'utf8');
+    // Normalize CRLF: Windows checkouts with core.autocrlf would otherwise defeat the split
+    const yml = readFileSync(join(ROOT, '.github/workflows/release.yml'), 'utf8').replace(/\r\n/g, '\n');
     const deployJob = yml.split(/\n {2}deploy:\n/)[1] ?? '';
     expect(deployJob).toMatch(/needs: build-pages/);
     expect(deployJob).not.toMatch(/upload-pages-artifact/);
