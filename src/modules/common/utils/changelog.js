@@ -5,6 +5,20 @@
 
 export const changelog = [
   {
+    version: '1.10.34',
+    date: '2026-12-03',
+    title: {
+      de: 'Updates ohne Entsperren suchen',
+      en: 'Check for Updates Without Unlocking'
+    },
+    highlights: {
+      de: [
+        'Auf der Tresor-Übersicht sucht der Update-Button oben nach einer neuen App-Version, ohne dass ein Tresor offen sein muss'
+      ],
+      en: ['On the vault overview, the update button at the top checks for a new app version without unlocking a vault']
+    }
+  },
+  {
     version: '1.10.31',
     date: '2026-12-03',
     title: {

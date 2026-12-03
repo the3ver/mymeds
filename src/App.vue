@@ -9,6 +9,7 @@ import { autoRequestPersistence } from './modules/common/utils/storagePersistenc
 import { getLatestChangelog } from './modules/common/utils/changelog';
 import * as reminderService from './modules/common/utils/reminderService';
 import { snackbarState, triggerSnackbarAction, dismissSnackbar } from './modules/common/utils/snackbarService';
+import { useAppUpdateCheck } from './modules/common/utils/useAppUpdateCheck';
 import DatabaseListPage from './modules/common/components/DatabaseListPage.vue';
 import WelcomeDialog from './modules/common/components/WelcomeDialog.vue';
 import WhatsNewDialog from './modules/common/components/WhatsNewDialog.vue';
@@ -20,6 +21,7 @@ const HelpDialog = defineAsyncComponent(() => import('./modules/common/component
 
 const theme = useTheme();
 const { t } = useI18n();
+const { isCheckingUpdates, checkUpdates } = useAppUpdateCheck();
 const dataDialog = ref(false);
 const welcomeDialog = ref(false);
 const whatsNewDialog = ref(false);
@@ -181,6 +183,16 @@ async function handleLock() {
             :title="theme.global.current.value.dark ? t('app.lightMode') : t('app.darkMode')"
             @click="toggleTheme"
             data-testid="locked-theme-btn"
+          ></v-btn>
+          <v-btn
+            icon="mdi-update"
+            variant="text"
+            :loading="isCheckingUpdates"
+            :disabled="isCheckingUpdates"
+            :aria-label="t('updates.check')"
+            :title="t('updates.check')"
+            @click="checkUpdates"
+            data-testid="locked-check-updates-btn"
           ></v-btn>
           <v-btn
             icon="mdi-book-open-page-variant-outline"
