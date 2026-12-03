@@ -332,6 +332,23 @@ describe('SettingsDialog.vue', () => {
       wrapper.unmount();
     });
 
+    it('enables reminders and hides the web warning although the web permission is denied', async () => {
+      reminderService.requestNotificationPermission.mockResolvedValue('denied');
+      dataService.getReminderSettings.mockResolvedValue(enabledSettings({ enabled: false }));
+      const wrapper = mountComponent();
+      await flushPromises();
+
+      expect(document.body.textContent).not.toContain('Benachrichtigungen sind im Browser oder System blockiert');
+      document.body.querySelector('.reminder-switch input').click();
+      await flushPromises();
+
+      expect(reminderService.requestNotificationPermission).not.toHaveBeenCalled();
+      const calls = dataService.saveReminderSettings.mock.calls;
+      expect(calls[calls.length - 1][0].enabled).toBe(true);
+      expect(document.body.querySelector('.native-transfer-btn')).not.toBeNull();
+      wrapper.unmount();
+    });
+
     it('does not register the periodic sync when enabling inside the app', async () => {
       dataService.getReminderSettings.mockResolvedValue(enabledSettings({ enabled: false }));
       const wrapper = mountComponent();
