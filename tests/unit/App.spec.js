@@ -8,6 +8,13 @@ import * as components from 'vuetify/components';
 import { state as appState } from '../../src/app-state';
 import * as dataService from '../../src/modules/common/utils/dataService';
 import { getLatestChangelog } from '../../src/modules/common/utils/changelog';
+import * as updateService from '../../src/modules/common/utils/updateService';
+import { snackbarState } from '../../src/modules/common/utils/snackbarService';
+
+vi.mock('../../src/modules/common/utils/updateService', async (importOriginal) => ({
+  ...(await importOriginal()),
+  checkForAppUpdates: vi.fn().mockResolvedValue({ supported: true, status: 'up_to_date' })
+}));
 
 vi.mock('../../src/modules/common/utils/storagePersistenceService', () => ({
   autoRequestPersistence: vi.fn().mockResolvedValue(true)
@@ -156,5 +163,24 @@ describe('App.vue', () => {
 
     expect(unlockedWrapper.find('[data-testid="app-bar-title"]').text()).toBe('Mein Tresor');
     expect(unlockedWrapper.find('[data-testid="lock-vault-btn"]').attributes('aria-label')).toBeTruthy();
+  });
+
+  it('lets the user check for app updates while all vaults are locked', async () => {
+    appState.isLocked = true;
+    updateService.checkForAppUpdates.mockClear();
+    const wrapper = mountApp();
+    await flushPromises();
+
+    const btn = wrapper.find('[data-testid="locked-check-updates-btn"]');
+    expect(btn.exists()).toBe(true);
+    expect(btn.attributes('aria-label')).toBe(messages.en.updates.check);
+
+    await btn.trigger('click');
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    await flushPromises();
+
+    expect(updateService.checkForAppUpdates).toHaveBeenCalledTimes(1);
+    expect(snackbarState.open).toBe(true);
+    expect(snackbarState.color).toBe('success');
   });
 });
