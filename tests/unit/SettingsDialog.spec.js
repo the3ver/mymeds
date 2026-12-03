@@ -345,7 +345,7 @@ describe('SettingsDialog.vue', () => {
       expect(reminderService.requestNotificationPermission).not.toHaveBeenCalled();
       const calls = dataService.saveReminderSettings.mock.calls;
       expect(calls[calls.length - 1][0].enabled).toBe(true);
-      expect(document.body.querySelector('.native-transfer-btn')).not.toBeNull();
+      expect(reminderService.sendToNativeScheduler).toHaveBeenCalledWith(['08:00'], 'de');
       wrapper.unmount();
     });
 
@@ -358,7 +358,38 @@ describe('SettingsDialog.vue', () => {
       await flushPromises();
 
       expect(reminderService.registerPeriodicSync).not.toHaveBeenCalled();
-      expect(document.body.querySelector('.native-transfer-btn')).not.toBeNull();
+      wrapper.unmount();
+    });
+
+    it('hands the times to Android right away when reminders are switched on', async () => {
+      dataService.getReminderSettings.mockResolvedValue(enabledSettings({ enabled: false }));
+      const wrapper = mountComponent();
+      await flushPromises();
+
+      document.body.querySelector('.reminder-switch input').click();
+      await flushPromises();
+
+      expect(reminderService.sendToNativeScheduler).toHaveBeenCalledWith(['08:00'], 'de');
+      const calls = dataService.saveReminderSettings.mock.calls;
+      expect(calls[calls.length - 1][0]).toMatchObject({ enabled: true, nativeTimes: ['08:00'] });
+      expect(document.body.querySelector('.native-transfer-btn')).toBeNull();
+      wrapper.unmount();
+    });
+
+    it('hands a changed time slot to Android without the transfer button', async () => {
+      dataService.getReminderSettings.mockResolvedValue(enabledSettings({ nativeTimes: ['08:00'] }));
+      const wrapper = mountComponent();
+      await flushPromises();
+      expect(reminderService.sendToNativeScheduler).not.toHaveBeenCalled();
+
+      // Second standard slot is "night" (22:00), switched off so far
+      document.body.querySelectorAll('.v-checkbox input')[1].click();
+      await flushPromises();
+
+      expect(reminderService.sendToNativeScheduler).toHaveBeenCalledWith(['08:00', '22:00'], 'de');
+      const calls = dataService.saveReminderSettings.mock.calls;
+      expect(calls[calls.length - 1][0].nativeTimes).toEqual(['08:00', '22:00']);
+      expect(document.body.querySelector('.native-transfer-btn')).toBeNull();
       wrapper.unmount();
     });
   });

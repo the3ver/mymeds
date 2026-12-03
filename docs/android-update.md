@@ -25,13 +25,13 @@ Meldet Android "App nicht installiert" oder einen Paketkonflikt, ist die neue AP
 
 1. MyMeds starten. Fragt Android nach Benachrichtigungen: "Zulassen".
 2. Einstellungen > Tägliche Erinnerungen: Erinnerungen einschalten, Uhrzeiten wählen.
-3. "Uhrzeiten an Android übertragen" tippen.
+3. Die App überträgt die Uhrzeiten sofort an Android, auch jede spätere Änderung.
 4. Android öffnet beim ersten Mal "Wecker und Erinnerungen": für MyMeds einschalten, dann zurück.
-5. Nach jeder Änderung der Uhrzeiten erneut übertragen. Die Einstellungen zeigen einen Hinweis, solange Änderungen fehlen.
+5. Zeigen die Einstellungen den Hinweis, dass Uhrzeiten noch nicht übertragen sind (etwa weil die App nicht erkannt wurde), "Uhrzeiten an Android übertragen" tippen.
 
 ## 4. Prüfen
 
-1. Eine eigene Uhrzeit auf die nächste halbe Stunde setzen und übertragen.
+1. Eine eigene Uhrzeit auf die nächste halbe Stunde setzen.
 2. Handy sperren und liegen lassen.
 3. Die Erinnerung muss zur eingestellten Minute kommen, ohne die App zu öffnen.
 
