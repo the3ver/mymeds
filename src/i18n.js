@@ -355,7 +355,7 @@ export const messages = {
         reminders: {
           title: 'Intake Reminders',
           content:
-            'In Settings > Daily Reminders, MyMeds sends notifications for medication intake on this device. Pick standard times (morning, noon, evening, night) or add custom times. "Send test notification" checks that notifications arrive.\nNotifications are generic and contain no medication names.\nAndroid: Allow notifications for MyMeds. In the MyMeds Android app, tap "Hand times to Android" after each change and allow "Alarms & reminders": the reminders then ring as Android alarms on time. In the browser, set battery usage to "Unrestricted" (App info > Battery usage) for more reliable reminders.'
+            'In Settings > Daily Reminders, MyMeds sends notifications for medication intake on this device. Pick standard times (morning, noon, evening, night) or add custom times. "Send test notification" checks that notifications arrive.\nNotifications are generic and contain no medication names.\nAndroid: Allow notifications for MyMeds. The MyMeds Android app hands every change of the times to Android right away; allow "Alarms & reminders" the first time: the reminders then arrive on time even while the phone sleeps. If a note says times are not yet handed over, tap "Hand times to Android". In the browser, set battery usage to "Unrestricted" (App info > Battery usage) for more reliable reminders.'
         },
         calendar: {
           title: 'Health Calendar & ICS Export',
@@ -990,7 +990,7 @@ export const messages = {
         reminders: {
           title: 'Einnahme-Erinnerungen',
           content:
-            'Unter Einstellungen > Tägliche Erinnerungen schickt MyMeds auf diesem Gerät Benachrichtigungen zur Einnahme. Wähle Standardzeiten (morgens, mittags, abends, nachts) oder füge eigene Uhrzeiten hinzu. "Test-Benachrichtigung senden" prüft, ob Benachrichtigungen ankommen.\nDie Benachrichtigungen sind allgemein gehalten und nennen keine Medikamente.\nAndroid: Erlaube Benachrichtigungen für MyMeds. In der MyMeds-Android-App tippe nach jeder Änderung auf "Uhrzeiten an Android übertragen" und erlaube "Wecker und Erinnerungen": Dann kommen die Erinnerungen als Android-Wecker pünktlich. Im Browser hilft die Akkunutzung "Nicht eingeschränkt" (App-Info > Akkunutzung).'
+            'Unter Einstellungen > Tägliche Erinnerungen schickt MyMeds auf diesem Gerät Benachrichtigungen zur Einnahme. Wähle Standardzeiten (morgens, mittags, abends, nachts) oder füge eigene Uhrzeiten hinzu. "Test-Benachrichtigung senden" prüft, ob Benachrichtigungen ankommen.\nDie Benachrichtigungen sind allgemein gehalten und nennen keine Medikamente.\nAndroid: Erlaube Benachrichtigungen für MyMeds. Die MyMeds-Android-App überträgt jede Änderung der Uhrzeiten sofort an Android; erlaube beim ersten Mal "Wecker und Erinnerungen": Dann kommen die Erinnerungen auch bei schlafendem Handy pünktlich. Zeigt ein Hinweis, dass Uhrzeiten noch nicht übertragen sind, tippe auf "Uhrzeiten an Android übertragen". Im Browser hilft die Akkunutzung "Nicht eingeschränkt" (App-Info > Akkunutzung).'
         },
         calendar: {
           title: 'Gesundheitskalender & ICS-Export',
