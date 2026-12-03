@@ -180,6 +180,10 @@ async function toggleReminders(val) {
   }
   if (val) {
     let perm = notificationPermission.value;
+    // Inside the MyMeds app the native alarms post their own notifications and only need the
+    // Android permission. Chrome's delegated web permission can stay stale after a reinstall
+    // and report "denied" although Android allows notifications, so it must not block here.
+    if (isNativeApp.value) perm = 'granted';
     if (perm !== 'granted') {
       perm = await reminderService.requestNotificationPermission();
       notificationPermission.value = perm;
@@ -499,7 +503,7 @@ const close = () => {
 
             <!-- Permission Warning if not granted -->
             <v-alert
-              v-if="notificationPermission !== 'granted'"
+              v-if="notificationPermission !== 'granted' && !isNativeApp"
               type="warning"
               variant="tonal"
               density="compact"
