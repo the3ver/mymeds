@@ -1,6 +1,7 @@
 import { cleanupOutdatedCaches, precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { clientsClaim } from 'workbox-core';
+import { reminderBody } from './modules/common/utils/reminderText.js';
 
 // Immediately claim any existing clients as soon as the service worker activates
 clientsClaim();
@@ -151,7 +152,7 @@ async function handlePeriodicReminder() {
       await putInSettings(db, 'reminderSettings', reminderSettings);
 
       const title = 'MyMeds';
-      const body = locale === 'de' ? 'Erinnerung: Zeit für deine Medikamente.' : 'Reminder: Time for your medication.';
+      const body = reminderBody(locale);
 
       if (self.navigator && 'setAppBadge' in self.navigator) {
         self.navigator.setAppBadge(dueCount).catch(() => {});

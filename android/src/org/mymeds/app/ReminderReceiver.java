@@ -49,12 +49,17 @@ public class ReminderReceiver extends BroadcastReceiver {
         Notification n = builder
                 .setSmallIcon(R.drawable.ic_notification_icon)
                 .setContentTitle("MyMeds")
-                .setContentText(english ? "Reminder: Time for your medication."
-                        : "Erinnerung: Zeit für deine Medikamente.")
+                .setContentText(text(english))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .build();
         nm.notify(NOTIFICATION_ID, n);
+    }
+
+    /** Same text as reminderBody() in src/modules/common/utils/reminderText.js. */
+    static String text(boolean english) {
+        return english ? "Reminder: Time for your medication."
+                : "Erinnerung: Zeit für deine Medikamente.";
     }
 }
