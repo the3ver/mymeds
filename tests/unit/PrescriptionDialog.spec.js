@@ -97,6 +97,50 @@ describe('PrescriptionDialog.vue', () => {
     expect(document.querySelector('[data-testid="prescription-excluded"]').textContent).toContain('Empty');
   });
 
+  it('moves lines across the prescription boundary with the arrows', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    mountDialog();
+    await flushPromises();
+
+    document.querySelector('button[aria-label="Soon nach unten schieben"]').click();
+    await flushPromises();
+    expect(lineNames(cards()[0])).toEqual(['Empty', 'NoSize', 'Later']);
+    expect(lineNames(cards()[1])).toEqual(['Soon']);
+
+    document.querySelector('button[aria-label="Later nach oben schieben"]').click();
+    await flushPromises();
+    expect(lineNames(cards()[0])).toEqual(['Empty', 'Later', 'NoSize']);
+
+    document.querySelector('[data-testid="prescription-copy"]').click();
+    await flushPromises();
+    expect(writeText.mock.calls[0][0]).toContain('Rezept 2\n- 2 x Soon (20 St.)');
+  });
+
+  it('disables the arrows at both ends and resets the order when the date changes', async () => {
+    mountDialog();
+    await flushPromises();
+
+    expect(document.querySelector('button[aria-label="Empty nach oben schieben"]').disabled).toBe(true);
+    expect(document.querySelector('button[aria-label="Later nach unten schieben"]').disabled).toBe(true);
+    expect(document.querySelector('button[aria-label="Soon nach unten schieben"]').disabled).toBe(false);
+
+    document.querySelector('button[aria-label="Empty nach unten schieben"]').click();
+    await flushPromises();
+    expect(lineNames(cards()[0])).toEqual(['NoSize', 'Empty', 'Soon']);
+
+    document.querySelectorAll('[data-testid="prescription-appointment"]')[1].click();
+    await flushPromises();
+    expect(lineNames(cards()[0])).toEqual(['Empty', 'NoSize', 'Soon']);
+  });
+
+  it('shows no arrows for a single line', async () => {
+    mountDialog({ meds: [meds[1]] });
+    await flushPromises();
+
+    expect(document.querySelector('button[aria-label="Empty nach oben schieben"]')).toBeNull();
+  });
+
   it('says so when every medication lasts until the date', async () => {
     mountDialog({ meds: [meds[4]] });
     await flushPromises();
