@@ -50,16 +50,17 @@ jobs:
           yes | sdkmanager --licenses || true
 
       - name: Restore Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
-            echo "Restoring keystore from secret..."
-            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > mymeds-release-key.keystore
-          elif [ -f "mymeds-release-key.keystore" ]; then
-            echo "Using existing repository keystore..."
-          else
-            echo "Restoring preconfigured release keystore..."
-            echo "REMOVED-LEAKED-KEYSTORE" | base64 --decode > mymeds-release-key.keystore
+          # Signing material lives only in GitHub secrets (public repo)
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_PASSWORD as repository secrets."
+            exit 1
           fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > mymeds-release-key.keystore
 
       - name: Install Bubblewrap CLI & Setup Config
         run: |
@@ -107,8 +108,8 @@ jobs:
 
       - name: Build TWA Android App Bundle (.aab) & APK
         env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'REMOVED-LEAKED-PASSWORD' }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'REMOVED-LEAKED-PASSWORD' }}
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           bubblewrap build --skipPwaValidation
           if [ -f "app-release-signed.apk" ]; then

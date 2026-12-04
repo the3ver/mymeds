@@ -17,19 +17,28 @@ Dieser Leitfaden beschreibt Schritt für Schritt, wie die Progressive Web App (P
 
 ## 2. Signaturschlüssel (Release Keystore)
 
-Für die Signierung des Android App Bundles (`.aab`) wurde ein dedizierter Release-Keystore generiert:
+Das Repo ist öffentlich. Keystore und Passwörter gehören nie ins Repo, nur in die GitHub-Secrets.
 
-- **Datei:** `mymeds-release-key.keystore`
+- **Datei (nur lokal, per `.gitignore` ausgeschlossen):** `mymeds-release-key.keystore`
 - **Alias:** `mymeds`
-- **Passwort (Keystore & Key):** `REMOVED-LEAKED-PASSWORD`
-- **SHA-256 Fingerprint (Upload-Zertifikat):**
-  ```
-  7D:F1:FE:2C:D8:5E:68:9D:8F:50:8E:CC:E2:51:C1:CB:D3:E8:7C:FC:A4:5D:AA:DA:AF:45:19:73:14:4B:CE:66
-  ```
+- **Secrets:** `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`. Fehlt eins, bricht `build-twa.yml` ab.
+
+Keystore erzeugen und Secrets setzen (lokal, nicht in CI):
+
+```bash
+keytool -genkeypair -v -keystore mymeds-release-key.keystore -alias mymeds \
+  -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 mymeds-release-key.keystore | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD   # fragt interaktiv
+gh secret set ANDROID_KEY_PASSWORD        # fragt interaktiv
+keytool -list -v -keystore mymeds-release-key.keystore -alias mymeds | grep SHA256
+```
+
+Den SHA-256-Fingerprint in `public/.well-known/assetlinks.json` und in `.well-known/assetlinks.json` des Repos `the3ver.github.io` eintragen.
 
 > [!TIP]
 > **Sicherung des Schlüssels:**
-> Bewahre die Datei `mymeds-release-key.keystore` sicher auf. Für automatische GitHub Actions Builds kann der Schlüssel als Base64-String in den GitHub Secrets hinterlegt werden (`ANDROID_KEYSTORE_BASE64`).
+> Keystore und Passwort offline sichern (Passwortmanager). Ohne sie lassen sich keine Updates mit derselben Signatur bauen.
 
 ---
 
