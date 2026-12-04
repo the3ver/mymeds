@@ -342,7 +342,7 @@ export async function sendTestNotification(title = 'MyMeds', body = 'Erinnerung:
         await registration.showNotification(title, {
           body,
           icon: '/mymeds/pwa-192x192.png',
-          badge: '/mymeds/pwa-192x192.png',
+          badge: '/mymeds/notification-badge.png',
           tag: 'med-reminder-test'
         });
         return true;

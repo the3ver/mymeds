@@ -15,13 +15,14 @@
   "startUrl": "/mymeds/?utm_source=twa",
   "iconUrl": "https://the3ver.github.io/mymeds/pwa-512x512.png",
   "maskableIconUrl": "https://the3ver.github.io/mymeds/maskable-icon-512x512.png",
+  "monochromeIconUrl": "https://the3ver.github.io/mymeds/notification-badge.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "mymeds-release-key.keystore",
     "alias": "mymeds"
   },
-  "appVersionName": "1.10.37",
-  "appVersionCode": 30,
+  "appVersionName": "1.10.38",
+  "appVersionCode": 31,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://the3ver.github.io/mymeds/manifest.webmanifest",

@@ -160,7 +160,7 @@ async function handlePeriodicReminder() {
       await self.registration.showNotification(title, {
         body,
         icon: './pwa-192x192.png',
-        badge: './pwa-192x192.png',
+        badge: './notification-badge.png',
         tag: 'med-reminder'
       });
     }

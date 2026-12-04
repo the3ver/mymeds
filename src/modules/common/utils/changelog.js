@@ -5,6 +5,18 @@
 
 export const changelog = [
   {
+    version: '1.10.38',
+    date: '2026-12-04',
+    title: {
+      de: 'Symbol der Erinnerung',
+      en: 'Reminder Icon'
+    },
+    highlights: {
+      de: ['Erinnerungen zeigen in der Statusleiste eine Pille statt eines weißen Quadrats'],
+      en: ['Reminders show a pill in the status bar instead of a white square']
+    }
+  },
+  {
     version: '1.10.36',
     date: '2026-12-04',
     title: {

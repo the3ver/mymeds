@@ -86,6 +86,7 @@ jobs:
           # Temporarily replace URLs with local server
           sed -i 's|https://the3ver.github.io/mymeds/pwa-512x512.png|http://localhost:8080/pwa-512x512.png|g' twa-manifest.json
           sed -i 's|https://the3ver.github.io/mymeds/maskable-icon-512x512.png|http://localhost:8080/maskable-icon-512x512.png|g' twa-manifest.json
+          sed -i 's|https://the3ver.github.io/mymeds/notification-badge.png|http://localhost:8080/notification-badge.png|g' twa-manifest.json
           sed -i 's|https://the3ver.github.io/mymeds/manifest.webmanifest|http://localhost:8080/manifest.webmanifest|g' twa-manifest.json
 
           # Run bubblewrap update to generate project files and icons
