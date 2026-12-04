@@ -144,8 +144,12 @@ body {
 }
 
 /* Ensure M3 Bottom Nav active pill looks crisp and full-width */
+/* Height grows with the rem-sized icon and label (UI scale, Android display size);
+   Vuetify's fixed 56px plus overflow hidden clipped the badge top and the label. */
 .m3-bottom-nav {
   border-top: 1px solid rgba(var(--v-border-color), 0.45);
+  height: auto !important;
+  min-height: 56px;
 }
 
 .m3-bottom-nav .v-bottom-navigation__content {
@@ -157,6 +161,16 @@ body {
 .m3-bottom-nav .v-bottom-navigation__content > .v-btn {
   max-width: none !important;
   flex: 1 1 0 !important;
+  height: auto !important;
+  min-height: 56px;
+  padding-block: 0.3rem;
+}
+
+/* Badge overhang in rem, smaller than the button padding above, so it stays inside
+   the nav at every font size (Vuetify: bottom calc(100% - 12px), grows with rem) */
+.m3-bottom-nav .v-badge__badge {
+  bottom: auto !important;
+  top: -0.25rem;
 }
 
 /* Room below the last list item so the FAB (and bottom nav) never cover it */

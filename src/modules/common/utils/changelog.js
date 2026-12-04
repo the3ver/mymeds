@@ -5,6 +5,18 @@
 
 export const changelog = [
   {
+    version: '1.10.40',
+    date: '2026-12-04',
+    title: {
+      de: 'Zähler in der Navigation',
+      en: 'Navigation Badges'
+    },
+    highlights: {
+      de: ['Die Zähler über Medikamenten und Kalender sind bei großer Anzeige wieder vollständig sichtbar'],
+      en: ['The badges above Medications and Calendar are fully visible again with large display sizes']
+    }
+  },
+  {
     version: '1.10.38',
     date: '2026-12-04',
     title: {
