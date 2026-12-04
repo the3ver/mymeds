@@ -28,6 +28,13 @@ describe('Android signing secrets', () => {
     expect(workflow).not.toMatch(/secrets\.[A-Z_]+\s*\|\|/);
   });
 
+  it('assetlinks trusts only the rotated signing certificate', () => {
+    const links = JSON.parse(readFileSync('public/.well-known/assetlinks.json', 'utf8'));
+    expect(links.flatMap((l) => l.target.sha256_cert_fingerprints)).toEqual([
+      '7E:23:24:68:A9:B0:64:2F:C6:53:AA:D0:B4:CB:0B:22:22:3E:7C:9C:DF:42:A1:C7:62:1B:7D:F5:53:1F:85:B5'
+    ]);
+  });
+
   it('keystore restore fails when the secret is missing', () => {
     const step = workflow.split('- name: Restore Keystore')[1].split('- name:')[0];
     expect(step).toContain('secrets.ANDROID_KEYSTORE_BASE64');

@@ -56,7 +56,7 @@ Die Datei [`public/.well-known/assetlinks.json`](file:///c:/Users/frank/github/m
       "namespace": "android_app",
       "package_name": "org.mymeds.app",
       "sha256_cert_fingerprints": [
-        "7D:F1:FE:2C:D8:5E:68:9D:8F:50:8E:CC:E2:51:C1:CB:D3:E8:7C:FC:A4:5D:AA:DA:AF:45:19:73:14:4B:CE:66"
+        "7E:23:24:68:A9:B0:64:2F:C6:53:AA:D0:B4:CB:0B:22:22:3E:7C:9C:DF:42:A1:C7:62:1B:7D:F5:53:1F:85:B5"
       ]
     }
   }
