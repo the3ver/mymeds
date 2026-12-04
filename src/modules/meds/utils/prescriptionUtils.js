@@ -41,6 +41,34 @@ export function calculatePrescriptionNeeds(
     .sort((a, b) => (a.daysRemaining ?? Infinity) - (b.daysRemaining ?? Infinity));
 }
 
+/**
+ * Sorts lines by `order`, a list of line indexes chosen by the user.
+ * Lines missing from `order` keep their relative position and follow the ordered ones.
+ */
+export function orderLines(lines, order = []) {
+  const rank = new Map();
+  order.forEach((index) => {
+    if (!rank.has(index)) rank.set(index, rank.size);
+  });
+  return lines
+    .map((line, pos) => ({ line, pos }))
+    .sort((a, b) => (rank.get(a.line.index) ?? Infinity) - (rank.get(b.line.index) ?? Infinity) || a.pos - b.pos)
+    .map(({ line }) => line);
+}
+
+/**
+ * New order (line indexes) after moving the line with `index` by `delta` positions.
+ * Prescription boundaries do not matter: lines are regrouped afterwards.
+ */
+export function moveLine(lines, index, delta) {
+  const order = lines.map((line) => line.index);
+  const from = order.indexOf(index);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= order.length) return order;
+  order.splice(to, 0, ...order.splice(from, 1));
+  return order;
+}
+
 /** Splits lines into prescriptions of at most MAX_LINES_PER_PRESCRIPTION each. */
 export function groupIntoPrescriptions(lines, maxLines = MAX_LINES_PER_PRESCRIPTION) {
   const prescriptions = [];

@@ -5,6 +5,22 @@
 
 export const changelog = [
   {
+    version: '1.10.36',
+    date: '2026-12-04',
+    title: {
+      de: 'Rezeptzeilen verschieben',
+      en: 'Reorder Prescription Lines'
+    },
+    highlights: {
+      de: [
+        'In der Rezeptanzeige schieben die Pfeile ein Medikament nach oben oder unten, auch auf das nächste oder vorige Rezept'
+      ],
+      en: [
+        'In the prescription view, the arrows move a medication up or down, also onto the next or previous prescription'
+      ]
+    }
+  },
+  {
     version: '1.10.34',
     date: '2026-12-03',
     title: {
