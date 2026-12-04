@@ -5,6 +5,18 @@
 
 export const changelog = [
   {
+    version: '1.10.41',
+    date: '2026-12-04',
+    title: {
+      de: 'Uhrzeit in der Erinnerung',
+      en: 'Time in the Reminder'
+    },
+    highlights: {
+      de: ['Die Erinnerung nennt die Uhrzeit, zu der sie fällig ist, z. B. "Erinnerung 08:00 Uhr"'],
+      en: ['The reminder names the time it is due, e.g. "Reminder 08:00"']
+    }
+  },
+  {
     version: '1.10.40',
     date: '2026-12-04',
     title: {

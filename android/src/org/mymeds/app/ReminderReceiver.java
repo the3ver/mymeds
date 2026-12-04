@@ -22,12 +22,12 @@ public class ReminderReceiver extends BroadcastReceiver {
         List<String> times = ReminderScheduler.times(context);
         if (index < 0 || index >= times.size()) return;
 
-        show(context, "en".equals(ReminderScheduler.lang(context)));
+        show(context, "en".equals(ReminderScheduler.lang(context)), times.get(index));
         ReminderScheduler.scheduleAfter(context, index, times.get(index),
                 System.currentTimeMillis() + 60_000L);
     }
 
-    static void show(Context context, boolean english) {
+    static void show(Context context, boolean english, String time) {
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null || !nm.areNotificationsEnabled()) return;
 
@@ -49,7 +49,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         Notification n = builder
                 .setSmallIcon(R.drawable.ic_notification_icon)
                 .setContentTitle("MyMeds")
-                .setContentText(text(english))
+                .setContentText(text(english, time))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(tap)
                 .setAutoCancel(true)
@@ -58,8 +58,8 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     /** Same text as reminderBody() in src/modules/common/utils/reminderText.js. */
-    static String text(boolean english) {
-        return english ? "Reminder: Time for your medication."
-                : "Erinnerung: Zeit für deine Medikamente.";
+    static String text(boolean english, String time) {
+        return english ? "Reminder " + time + ": Time for your medication."
+                : "Erinnerung " + time + " Uhr: Zeit für deine Medikamente.";
     }
 }

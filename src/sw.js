@@ -121,7 +121,7 @@ async function handlePeriodicReminder() {
     const lookbackMinutes = 120; // 2 hours
 
     const lastNotified = { ...(reminderSettings.lastNotified || {}) };
-    let dueCount = 0;
+    const dueTimes = [];
 
     for (const slot of reminderSettings.slots) {
       if (!slot.enabled || !slot.time) continue;
@@ -134,12 +134,12 @@ async function handlePeriodicReminder() {
       const diff = currentMinutes - slotMinutes;
 
       if (diff >= 0 && diff <= lookbackMinutes) {
-        dueCount++;
+        dueTimes.push(slot.time);
         lastNotified[slotKey] = now.getTime();
       }
     }
 
-    if (dueCount > 0) {
+    if (dueTimes.length > 0) {
       // Clean up entries older than 7 days
       const cutoff = now.getTime() - 7 * 24 * 60 * 60 * 1000;
       for (const k of Object.keys(lastNotified)) {
@@ -152,10 +152,10 @@ async function handlePeriodicReminder() {
       await putInSettings(db, 'reminderSettings', reminderSettings);
 
       const title = 'MyMeds';
-      const body = reminderBody(locale);
+      const body = reminderBody(locale, dueTimes);
 
       if (self.navigator && 'setAppBadge' in self.navigator) {
-        self.navigator.setAppBadge(dueCount).catch(() => {});
+        self.navigator.setAppBadge(dueTimes.length).catch(() => {});
       }
 
       await self.registration.showNotification(title, {
