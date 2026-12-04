@@ -205,23 +205,28 @@ const close = () => emit('update:modelValue', false);
                 {{ t('prescription.heading', { number: i + 1 }) }}
               </v-card-title>
               <v-list density="comfortable" bg-color="transparent">
-                <v-list-item v-for="(line, j) in rx" :key="line.index" data-testid="prescription-line">
+                <v-list-item
+                  v-for="(line, j) in rx"
+                  :key="line.index"
+                  :class="{ movable: includedLines.length > 1 }"
+                  data-testid="prescription-line"
+                >
                   <template v-if="includedLines.length > 1" v-slot:prepend>
-                    <div class="d-flex flex-column mr-2">
+                    <div class="d-flex flex-column">
                       <v-btn
                         icon="mdi-chevron-up"
-                        size="x-small"
+                        size="small"
                         variant="text"
-                        density="compact"
+                        class="move-btn"
                         :disabled="i * MAX_LINES_PER_PRESCRIPTION + j === 0"
                         :aria-label="t('prescription.moveUp', { name: line.name })"
                         @click="move(line, -1)"
                       ></v-btn>
                       <v-btn
                         icon="mdi-chevron-down"
-                        size="x-small"
+                        size="small"
                         variant="text"
-                        density="compact"
+                        class="move-btn"
                         :disabled="i * MAX_LINES_PER_PRESCRIPTION + j === includedLines.length - 1"
                         :aria-label="t('prescription.moveDown', { name: line.name })"
                         @click="move(line, 1)"
@@ -316,6 +321,18 @@ const close = () => emit('update:modelValue', false);
 }
 .buffer-field {
   flex: 0 1 8rem;
+}
+/* Arrows take room from the name: shrink the left padding and the spacer next to them */
+.movable {
+  padding-inline-start: 4px !important;
+}
+.movable :deep(.v-list-item__spacer) {
+  width: 4px !important;
+}
+/* Two stacked arrows fit the line height and stay big enough to tap */
+.move-btn {
+  width: 32px;
+  height: 32px;
 }
 .packages {
   min-width: 2.5rem;
