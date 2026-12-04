@@ -63,6 +63,7 @@ export const messages = {
         more: 'More'
       },
       lock: 'Lock',
+      backAgainToExit: 'Press back again to exit',
       undo: 'Undo',
       vaultsSubtitle: 'Encrypted vaults',
       zeroKnowledgeHint: 'Zero-Knowledge local: All data stays AES-256-GCM encrypted on this device.',
@@ -698,6 +699,7 @@ export const messages = {
         more: 'Mehr'
       },
       lock: 'Sperren',
+      backAgainToExit: 'Zum Beenden erneut zurück',
       undo: 'Rückgängig',
       vaultsSubtitle: 'Verschlüsselte Tresore',
       zeroKnowledgeHint: 'Zero-Knowledge lokal: Alle Daten bleiben AES-256-GCM-verschlüsselt auf diesem Gerät.',

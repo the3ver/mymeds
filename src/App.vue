@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, defineAsyncComponent } from 'vue';
+import { ref, computed, onMounted, onUnmounted, defineAsyncComponent } from 'vue';
 import { useTheme } from 'vuetify';
 import { useI18n } from 'vue-i18n';
 import { state as appState, lock } from './app-state';
@@ -8,7 +8,13 @@ import { onServiceWorkerUpdate, applyUpdateAndReload } from './modules/common/ut
 import { autoRequestPersistence } from './modules/common/utils/storagePersistenceService';
 import { getLatestChangelog } from './modules/common/utils/changelog';
 import * as reminderService from './modules/common/utils/reminderService';
-import { snackbarState, triggerSnackbarAction, dismissSnackbar } from './modules/common/utils/snackbarService';
+import {
+  snackbarState,
+  showSnackbar,
+  triggerSnackbarAction,
+  dismissSnackbar
+} from './modules/common/utils/snackbarService';
+import { installBackHandler, closeTopOverlay } from './modules/common/utils/backService';
 import { useAppUpdateCheck } from './modules/common/utils/useAppUpdateCheck';
 import DatabaseListPage from './modules/common/components/DatabaseListPage.vue';
 import WelcomeDialog from './modules/common/components/WelcomeDialog.vue';
@@ -135,6 +141,32 @@ onMounted(async () => {
 
   autoRequestPersistence().catch((err) => console.warn('[App] Storage persistence error:', err));
 });
+
+// Android back: close the top layer first, leave the app only after a second back
+const uninstallBackHandler = installBackHandler(
+  [
+    closeTopOverlay,
+    () => {
+      const main = mainPageRef.value;
+      if (!main?.medFabMenuOpen) return false;
+      main.medFabMenuOpen = false;
+      return true;
+    },
+    () => {
+      const main = mainPageRef.value;
+      if (!main || main.activeTab === 'meds') return false;
+      main.activeTab = 'meds';
+      return true;
+    },
+    () => {
+      if (appState.isLocked) return false;
+      handleLock();
+      return true;
+    }
+  ],
+  { onExitHint: () => showSnackbar({ text: t('app.backAgainToExit'), timeout: 2000 }) }
+);
+onUnmounted(uninstallBackHandler);
 
 function reloadApp() {
   applyUpdateAndReload(pendingRegistration.value);

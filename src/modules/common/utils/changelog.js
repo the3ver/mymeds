@@ -5,6 +5,24 @@
 
 export const changelog = [
   {
+    version: '1.10.42',
+    date: '2026-12-04',
+    title: {
+      de: 'Zurück-Geste',
+      en: 'Back Gesture'
+    },
+    highlights: {
+      de: [
+        'Zurück schließt zuerst offene Menüs und Dialoge, wechselt dann zum Medikamenten-Tab und sperrt den Tresor',
+        'In der Tresor-Liste beendet erst ein zweites Zurück innerhalb von 2 Sekunden die App'
+      ],
+      en: [
+        'Back first closes open menus and dialogs, then switches to the Medications tab and locks the vault',
+        'In the vault list, only a second back within 2 seconds exits the app'
+      ]
+    }
+  },
+  {
     version: '1.10.41',
     date: '2026-12-04',
     title: {
