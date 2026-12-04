@@ -21,8 +21,8 @@
     "path": "mymeds-release-key.keystore",
     "alias": "mymeds"
   },
-  "appVersionName": "1.10.39",
-  "appVersionCode": 32,
+  "appVersionName": "1.10.40",
+  "appVersionCode": 33,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://the3ver.github.io/mymeds/manifest.webmanifest",
