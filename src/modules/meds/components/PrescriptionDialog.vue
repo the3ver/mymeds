@@ -8,6 +8,9 @@ import {
   calculatePrescriptionNeeds,
   groupIntoPrescriptions,
   formatPrescriptionText,
+  orderLines,
+  MAX_LINES_PER_PRESCRIPTION,
+  moveLine,
   DEFAULT_BUFFER_DAYS
 } from '../utils/prescriptionUtils';
 
@@ -49,6 +52,8 @@ const targetDate = ref(upcomingAppointments.value[0]?.date || '');
 const bufferDays = ref(DEFAULT_BUFFER_DAYS);
 // Package count per med index, set by the +/- buttons
 const overrides = ref({});
+// Line indexes in the order the user arranged them with the arrows
+const order = ref([]);
 
 onMounted(async () => {
   const settings = await dataService.getSettings();
@@ -68,6 +73,7 @@ function onBufferInput(value) {
 }
 watch([targetDate, validBuffer], () => {
   overrides.value = {};
+  order.value = [];
 });
 
 const lines = computed(() => {
@@ -81,11 +87,20 @@ const lines = computed(() => {
   }));
 });
 
-const includedLines = computed(() => lines.value.filter((l) => l.packages === null || l.packages > 0));
+const includedLines = computed(() =>
+  orderLines(
+    lines.value.filter((l) => l.packages === null || l.packages > 0),
+    order.value
+  )
+);
 const excludedLines = computed(() => lines.value.filter((l) => l.packages === 0));
 const prescriptions = computed(() => groupIntoPrescriptions(includedLines.value));
 const shareText = computed(() => formatPrescriptionText(prescriptions.value, t));
 const canShare = typeof navigator !== 'undefined' && !!navigator.share;
+
+function move(line, delta) {
+  order.value = moveLine(includedLines.value, line.index, delta);
+}
 
 function changePackages(line, delta) {
   overrides.value = { ...overrides.value, [line.index]: Math.max(0, line.packages + delta) };
@@ -190,7 +205,34 @@ const close = () => emit('update:modelValue', false);
                 {{ t('prescription.heading', { number: i + 1 }) }}
               </v-card-title>
               <v-list density="comfortable" bg-color="transparent">
-                <v-list-item v-for="line in rx" :key="line.index" data-testid="prescription-line">
+                <v-list-item
+                  v-for="(line, j) in rx"
+                  :key="line.index"
+                  :class="{ 'movable ps-1': includedLines.length > 1 }"
+                  data-testid="prescription-line"
+                >
+                  <template v-if="includedLines.length > 1" v-slot:prepend>
+                    <div class="d-flex flex-column">
+                      <v-btn
+                        icon="mdi-chevron-up"
+                        size="small"
+                        variant="text"
+                        class="move-btn"
+                        :disabled="i * MAX_LINES_PER_PRESCRIPTION + j === 0"
+                        :aria-label="t('prescription.moveUp', { name: line.name })"
+                        @click="move(line, -1)"
+                      ></v-btn>
+                      <v-btn
+                        icon="mdi-chevron-down"
+                        size="small"
+                        variant="text"
+                        class="move-btn"
+                        :disabled="i * MAX_LINES_PER_PRESCRIPTION + j === includedLines.length - 1"
+                        :aria-label="t('prescription.moveDown', { name: line.name })"
+                        @click="move(line, 1)"
+                      ></v-btn>
+                    </div>
+                  </template>
                   <v-list-item-title class="font-weight-medium text-wrap">{{ line.name }}</v-list-item-title>
                   <v-list-item-subtitle class="line-subtitle">
                     <span v-if="line.packageSize">{{ t('prescription.packageOf', { size: line.packageSize }) }}</span>
@@ -279,6 +321,15 @@ const close = () => emit('update:modelValue', false);
 }
 .buffer-field {
   flex: 0 1 8rem;
+}
+/* Arrows take room from the name: ps-1 and a smaller Vuetify gap keep the package size on one line */
+.movable {
+  --v-list-prepend-gap: 4px;
+}
+/* Two stacked arrows fit the line height and stay big enough to tap */
+.move-btn {
+  width: 32px;
+  height: 32px;
 }
 .packages {
   min-width: 2.5rem;

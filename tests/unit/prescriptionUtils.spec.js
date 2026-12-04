@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   calculatePrescriptionNeeds,
   groupIntoPrescriptions,
-  formatPrescriptionText
+  formatPrescriptionText,
+  orderLines,
+  moveLine
 } from '../../src/modules/meds/utils/prescriptionUtils';
 
 const today = new Date(2026, 0, 5, 9, 0); // Monday
@@ -64,6 +66,46 @@ describe('calculatePrescriptionNeeds', () => {
   it('uses a buffer of 7 days by default', () => {
     const meds = [{ name: 'A', dose: '1', count: 0, packageSize: 1 }];
     expect(calculatePrescriptionNeeds(meds, inDays(10), { today })[0].missingUnits).toBe(17);
+  });
+});
+
+describe('orderLines', () => {
+  const lines = [{ index: 4 }, { index: 1 }, { index: 7 }, { index: 2 }];
+  const indexes = (result) => result.map((l) => l.index);
+
+  it('keeps the given order without a user order', () => {
+    expect(indexes(orderLines(lines))).toEqual([4, 1, 7, 2]);
+  });
+
+  it('sorts by the user order and appends unknown lines in their original order', () => {
+    expect(indexes(orderLines(lines, [7, 4]))).toEqual([7, 4, 1, 2]);
+  });
+
+  it('ignores duplicate and stale indexes', () => {
+    expect(indexes(orderLines(lines, [2, 99, 2, 1]))).toEqual([2, 1, 4, 7]);
+  });
+});
+
+describe('moveLine', () => {
+  const lines = [{ index: 4 }, { index: 1 }, { index: 7 }, { index: 2 }];
+
+  it('moves a line down across the prescription boundary of three', () => {
+    const order = moveLine(lines, 7, 1);
+    expect(order).toEqual([4, 1, 2, 7]);
+    const regrouped = groupIntoPrescriptions(orderLines(lines, order));
+    expect(regrouped.map((rx) => rx.map((l) => l.index))).toEqual([[4, 1, 2], [7]]);
+  });
+
+  it('moves a line up', () => {
+    expect(moveLine(lines, 1, -1)).toEqual([1, 4, 7, 2]);
+  });
+
+  it.each([
+    [4, -1],
+    [2, 1],
+    [99, 1]
+  ])('keeps the order for line %i moved by %i', (index, delta) => {
+    expect(moveLine(lines, index, delta)).toEqual([4, 1, 7, 2]);
   });
 });
 
