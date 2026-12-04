@@ -208,7 +208,7 @@ const close = () => emit('update:modelValue', false);
                 <v-list-item
                   v-for="(line, j) in rx"
                   :key="line.index"
-                  :class="{ movable: includedLines.length > 1 }"
+                  :class="{ 'movable ps-1': includedLines.length > 1 }"
                   data-testid="prescription-line"
                 >
                   <template v-if="includedLines.length > 1" v-slot:prepend>
@@ -322,12 +322,9 @@ const close = () => emit('update:modelValue', false);
 .buffer-field {
   flex: 0 1 8rem;
 }
-/* Arrows take room from the name: shrink the left padding and the spacer next to them */
+/* Arrows take room from the name: ps-1 and a smaller Vuetify gap keep the package size on one line */
 .movable {
-  padding-inline-start: 4px !important;
-}
-.movable :deep(.v-list-item__spacer) {
-  width: 4px !important;
+  --v-list-prepend-gap: 4px;
 }
 /* Two stacked arrows fit the line height and stay big enough to tap */
 .move-btn {
