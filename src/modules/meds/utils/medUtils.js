@@ -1,22 +1,22 @@
-// A slot is empty, a number ("2", "0,5") or a fraction ("1/2"), optionally followed by a piece unit.
+// A slot is a number ("2", "0,5") or a fraction ("1/2"), optionally followed by a piece unit.
 // Only units that count pieces: "ml" or "mg" say nothing about how many leave the stock.
 const PIECE_UNIT = String.raw`(?:tabletten?|tabl\.?|tbl\.?|stück|stk\.?|kapseln?|kaps\.?|tablets?|capsules?|pills?)`;
 const NUMBER = String.raw`(?:\d+(?:[.,]\d*)?|[.,]\d+)`;
-const SLOT_PATTERN = new RegExp(`^(?:(${NUMBER})(?:/(${NUMBER}))?(?:\\s*${PIECE_UNIT})?)?$`, 'i');
+const SLOT_PATTERN = new RegExp(`^(${NUMBER})(?:/(${NUMBER}))?(?:\\s*${PIECE_UNIT})?$`, 'i');
 
 // NaN or Infinity for anything that is not a usable amount
 const parseSingleDose = (val) => {
   const match = SLOT_PATTERN.exec(val.trim());
   if (!match) return NaN;
-  const [, numerator = '0', denominator = '1'] = match;
+  const [, numerator, denominator = '1'] = match;
   return parseFloat(numerator.replace(',', '.')) / parseFloat(denominator.replace(',', '.'));
 };
 
-// Sum over the slots of "1", "1-0-1" or "1-0-0-1"
-const sumDose = (doseStr) =>
-  String(doseStr)
-    .split('-')
-    .reduce((sum, part) => sum + parseSingleDose(part), 0);
+// Sum over the slots of "1", "1-0-1" or "1-0-0-1"; "-1" has an empty slot and is rejected
+const sumDose = (doseStr) => {
+  const slots = String(doseStr).split('-');
+  return slots.length > 4 ? NaN : slots.reduce((sum, slot) => sum + parseSingleDose(slot), 0);
+};
 
 export const isValidDose = (doseStr) => !doseStr || Number.isFinite(sumDose(doseStr));
 

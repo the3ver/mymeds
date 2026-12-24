@@ -419,4 +419,9 @@ describe('doses with a piece unit', () => {
     );
     expect(result.updatedItems[0].count).toBe(17);
   });
+
+  it.each(['-1', '-', '1--1', '1-0-1-', '1-0-1-0-1', ' '])('rejects the slot layout %j', (dose) => {
+    expect(isValidDose(dose)).toBe(false);
+    expect(parseDose(dose)).toBe(0);
+  });
 });

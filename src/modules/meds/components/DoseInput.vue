@@ -51,10 +51,10 @@ watch(
 );
 
 const updateModel = () => {
-  const m = morning.value || '0';
-  const n = noon.value || '0';
-  const e = evening.value || '0';
-  const ni = night.value;
+  const m = morning.value.trim() || '0';
+  const n = noon.value.trim() || '0';
+  const e = evening.value.trim() || '0';
+  const ni = night.value.trim();
 
   let result = `${m}-${n}-${e}`;
   if (ni && ni !== '0' && ni !== '') {
@@ -65,13 +65,13 @@ const updateModel = () => {
 };
 
 const onInput = (field, val) => {
-  // "-" separates the slots; everything else reaches isValidDose and is rejected visibly
-  if (val.includes('-')) return;
+  // "-" separates the slots. A typed one becomes a minus sign, so it stays in its slot and is rejected visibly
+  const value = val.replaceAll('-', '\u2212');
 
-  if (field === 'morning') morning.value = val;
-  if (field === 'noon') noon.value = val;
-  if (field === 'evening') evening.value = val;
-  if (field === 'night') night.value = val;
+  if (field === 'morning') morning.value = value;
+  if (field === 'noon') noon.value = value;
+  if (field === 'evening') evening.value = value;
+  if (field === 'night') night.value = value;
 
   updateModel();
 };

@@ -110,4 +110,11 @@ describe('DoseInput.vue', () => {
 
     expect(wrapper.emitted('update:modelValue').at(-1)).toEqual(['1a-0-0']);
   });
+
+  it('treats a slot holding only spaces as 0', async () => {
+    const wrapper = mountComponent({ modelValue: '1-0-0' });
+    await wrapper.findAll('input')[0].setValue(' ');
+
+    expect(wrapper.emitted('update:modelValue').at(-1)).toEqual(['0-0-0']);
+  });
 });
