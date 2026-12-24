@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as dataService from '../../common/utils/dataService';
-import { parseDose, getStatusColor, calculateDaysRemaining } from '../utils/medUtils';
+import { parseDose, isValidDose, getStatusColor, calculateDaysRemaining } from '../utils/medUtils';
 import PillAvatar from './PillAvatar.vue';
 
 const props = defineProps({
@@ -53,6 +53,8 @@ onUnmounted(() => {
 const dailyDoseTotal = computed(() => {
   return parseDose(props.item.dose);
 });
+
+const doseInvalid = computed(() => !isValidDose(props.item.dose));
 
 const displayPlan = computed(() => {
   const dose = props.item.dose || '';
@@ -222,6 +224,15 @@ function handleRefill() {
       </template>
     </v-card-item>
 
+    <div
+      v-if="doseInvalid"
+      data-testid="invalid-dose"
+      class="d-flex align-center ga-2 px-4 pb-2 text-error text-body-2"
+    >
+      <v-icon icon="mdi-alert" size="18"></v-icon>
+      <span>{{ t('med.doseInvalidStored') }}</span>
+    </div>
+
     <!-- Subtle Material 3 Stock Gauge -->
     <div class="px-4 pb-3">
       <v-progress-linear
@@ -276,7 +287,7 @@ function handleRefill() {
 
           <div class="d-flex justify-space-between mb-2 text-body-2">
             <span class="text-medium-emphasis">{{ t('med.dose') }}:</span>
-            <span class="font-weight-medium">{{ dailyDoseTotal }}</span>
+            <span class="font-weight-medium">{{ doseInvalid ? t('med.na') : dailyDoseTotal }}</span>
           </div>
           <div v-if="scheduleChipText" class="d-flex justify-space-between mb-2 text-body-2">
             <span class="text-medium-emphasis">{{ t('med.schedule') }}:</span>

@@ -109,4 +109,14 @@ describe('MedDialog.vue', () => {
     expect(confirmedMed.pillSize).toBe('small');
     expect(confirmedMed.color).toBe('deep-orange');
   });
+
+  it.each(['1/0-0-0', '1/-0-0'])('does not save the invalid dose %s and says why', async (dose) => {
+    const wrapper = mountComponent({ med: { name: 'Testmed', count: 10, dose } });
+    wrapper.vm.save();
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.emitted('confirm')).toBeUndefined();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(document.body.textContent).toContain(messages.de.med.doseInvalid);
+  });
 });

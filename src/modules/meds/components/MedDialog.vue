@@ -1,8 +1,9 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DoseInput from './DoseInput.vue';
 import PillAvatar from './PillAvatar.vue';
+import { isValidDose } from '../utils/medUtils';
 
 const props = defineProps({
   modelValue: Boolean,
@@ -39,6 +40,7 @@ const weeklyDays = ref(
 );
 const intervalDays = ref(props.med?.schedule?.intervalDays || 2);
 const appearanceExpanded = ref(false);
+const doseInput = ref(null);
 
 const availableWeekdays = [
   { id: 'mo', labelKey: 'med.dayMo' },
@@ -134,6 +136,11 @@ const close = () => {
 };
 
 const save = () => {
+  if (!isValidDose(localMed.value.dose)) {
+    // The save button sits in the top bar, so bring the message into view
+    nextTick(() => doseInput.value?.$el.scrollIntoView?.({ block: 'center' }));
+    return;
+  }
   if (localMed.value.name && localMed.value.count && localMed.value.dose) {
     if (scheduleType.value === 'weekly') {
       localMed.value.schedule = {
@@ -267,7 +274,7 @@ defineExpose({
             </v-btn>
           </div>
 
-          <DoseInput v-model="localMed.dose" :label="t('med.dose') + ' *'" />
+          <DoseInput ref="doseInput" v-model="localMed.dose" :label="t('med.dose') + ' *'" />
 
           <div class="text-subtitle-2 font-weight-bold mb-2 mt-4">{{ t('med.schedule') }}</div>
           <v-btn-toggle

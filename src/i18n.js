@@ -155,6 +155,9 @@ export const messages = {
       packageSize: 'Package Size',
       dose: 'Daily Dose',
       doseHint: 'e.g. 1, 0.5, 1/2',
+      doseInvalid:
+        'Invalid dose. Enter a number such as 1 or 0.5, or a fraction such as 1/2. Use 0 if not taken regularly.',
+      doseInvalidStored: 'Invalid dose: stock is not deducted. Please correct it.',
       doseMorning: 'Morning dose',
       doseNoon: 'Noon dose',
       doseEvening: 'Evening dose',
@@ -792,6 +795,9 @@ export const messages = {
       packageSize: 'Packungsgröße',
       dose: 'Tagesdosis',
       doseHint: 'z.B. 1, 0.5, 1/2',
+      doseInvalid:
+        'Ungültige Dosis. Erlaubt sind Zahlen wie 1 oder 0,5 und Brüche wie 1/2. Ohne feste Einnahme 0 eintragen.',
+      doseInvalidStored: 'Ungültige Dosis: Bestand wird nicht abgezogen. Bitte korrigieren.',
       doseMorning: 'Dosis Morgens',
       doseNoon: 'Dosis Mittags',
       doseEvening: 'Dosis Abends',

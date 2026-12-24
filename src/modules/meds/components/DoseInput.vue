@@ -1,6 +1,7 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { isValidDose } from '../utils/medUtils';
 
 const props = defineProps({
   modelValue: {
@@ -20,6 +21,7 @@ const morning = ref('');
 const noon = ref('');
 const evening = ref('');
 const night = ref('');
+const invalid = computed(() => !isValidDose(props.modelValue));
 
 watch(
   () => props.modelValue,
@@ -62,12 +64,9 @@ const updateModel = () => {
   emit('update:modelValue', result);
 };
 
-const validateInput = (val) => {
-  return /^[0-9/.,]*$/.test(val);
-};
-
 const onInput = (field, val) => {
-  if (!validateInput(val)) return;
+  // "-" separates the slots; everything else reaches isValidDose and is rejected visibly
+  if (val.includes('-')) return;
 
   if (field === 'morning') morning.value = val;
   if (field === 'noon') noon.value = val;
@@ -138,6 +137,7 @@ const onInput = (field, val) => {
         <div class="text-caption text-medium-emphasis text-center dose-slot-label">{{ t('med.slotNight') }}</div>
       </div>
     </div>
+    <div v-if="invalid" role="alert" class="text-error text-body-2 mt-2">{{ t('med.doseInvalid') }}</div>
   </div>
 </template>
 
