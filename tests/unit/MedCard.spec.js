@@ -158,4 +158,14 @@ describe('MedCard.vue', () => {
     expect(pillAvatar.exists()).toBe(true);
     expect(pillAvatar.text()).toBe('I');
   });
+
+  it('flags a stored invalid dose on the card', () => {
+    const wrapper = mountComponent({ item: { ...defaultItem, dose: '1/0-0-0' } });
+    expect(wrapper.find('[data-testid="invalid-dose"]').text()).toContain(messages.de.med.doseInvalidStored);
+  });
+
+  it('does not flag a fraction', () => {
+    const wrapper = mountComponent({ item: { ...defaultItem, dose: '1/2-0-0' } });
+    expect(wrapper.find('[data-testid="invalid-dose"]').exists()).toBe(false);
+  });
 });

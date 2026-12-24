@@ -1,6 +1,7 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { isValidDose } from '../utils/medUtils';
 
 const props = defineProps({
   modelValue: {
@@ -20,6 +21,7 @@ const morning = ref('');
 const noon = ref('');
 const evening = ref('');
 const night = ref('');
+const invalid = computed(() => !isValidDose(props.modelValue));
 
 watch(
   () => props.modelValue,
@@ -49,10 +51,10 @@ watch(
 );
 
 const updateModel = () => {
-  const m = morning.value || '0';
-  const n = noon.value || '0';
-  const e = evening.value || '0';
-  const ni = night.value;
+  const m = morning.value.trim() || '0';
+  const n = noon.value.trim() || '0';
+  const e = evening.value.trim() || '0';
+  const ni = night.value.trim();
 
   let result = `${m}-${n}-${e}`;
   if (ni && ni !== '0' && ni !== '') {
@@ -62,17 +64,14 @@ const updateModel = () => {
   emit('update:modelValue', result);
 };
 
-const validateInput = (val) => {
-  return /^[0-9/.,]*$/.test(val);
-};
-
 const onInput = (field, val) => {
-  if (!validateInput(val)) return;
+  // "-" separates the slots. A typed one becomes a minus sign, so it stays in its slot and is rejected visibly
+  const value = val.replaceAll('-', '\u2212');
 
-  if (field === 'morning') morning.value = val;
-  if (field === 'noon') noon.value = val;
-  if (field === 'evening') evening.value = val;
-  if (field === 'night') night.value = val;
+  if (field === 'morning') morning.value = value;
+  if (field === 'noon') noon.value = value;
+  if (field === 'evening') evening.value = value;
+  if (field === 'night') night.value = value;
 
   updateModel();
 };
@@ -138,6 +137,7 @@ const onInput = (field, val) => {
         <div class="text-caption text-medium-emphasis text-center dose-slot-label">{{ t('med.slotNight') }}</div>
       </div>
     </div>
+    <div v-if="invalid" role="alert" class="text-error text-body-2 mt-2">{{ t('med.doseInvalid') }}</div>
   </div>
 </template>
 

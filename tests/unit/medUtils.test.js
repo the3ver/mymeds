@@ -1,6 +1,7 @@
 import {
   checkAndUpdateDailyDose,
   parseDose,
+  isValidDose,
   calculateDaysRemaining,
   getStatusColor,
   consumptionBetween
@@ -343,5 +344,84 @@ describe('getStatusColor', () => {
   it('should return null when daysRemaining is greater than yellowLimit', () => {
     expect(getStatusColor(22, yellowLimit, redLimit)).toBeNull();
     expect(getStatusColor(60, yellowLimit, redLimit)).toBeNull();
+  });
+});
+
+describe('invalid doses', () => {
+  const invalid = ['1/0', '1/', '/2', '1/0-0-0', '1/-0-0', '0/0', '1/2/3', 'abc', '1-abc-1', '1x wöchentlich', '1 1/2'];
+
+  it.each(invalid)('rejects %j and leaves the stock alone', (dose) => {
+    expect(isValidDose(dose)).toBe(false);
+    expect(parseDose(dose)).toBe(0);
+    expect(calculateDaysRemaining({ count: 20, dose })).toBeNull();
+    const result = checkAndUpdateDailyDose(
+      [{ name: 'A', count: 20, dose }],
+      new Date(2026, 0, 1).toDateString(),
+      new Date(2026, 0, 4)
+    );
+    expect(result.updatedItems[0].count).toBe(20);
+    expect(result.deductions).toEqual({});
+  });
+
+  it.each(['', '0', '1', '1/2', '3/4', '0,5', '.5', '1.', '1-0-1', ' 1/2 - 0 - 1/2 ', '1-0-1-1/2'])(
+    'accepts %j',
+    (dose) => {
+      expect(isValidDose(dose)).toBe(true);
+    }
+  );
+});
+
+describe('doses with a piece unit', () => {
+  it.each([
+    ['1 Tablette', 1],
+    ['2 Tabletten', 2],
+    ['1tabl.', 1],
+    ['1 Tbl.', 1],
+    ['1 STÜCK', 1],
+    ['3 Stk.', 3],
+    ['1 Kapsel', 1],
+    ['2 Kapseln', 2],
+    ['1 Kaps.', 1],
+    ['1 tablet', 1],
+    ['2 tablets', 2],
+    ['1 capsule', 1],
+    ['2 capsules', 2],
+    ['1 pill', 1],
+    ['2 Pills', 2],
+    ['1/2 Tablette', 0.5],
+    ['0,5 Tabl.', 0.5],
+    ['1-0-1 Tabletten', 2],
+    ['1 Tbl.-0-1/2 Tbl.', 1.5]
+  ])('counts %j as %d', (dose, expected) => {
+    expect(isValidDose(dose)).toBe(true);
+    expect(parseDose(dose)).toBe(expected);
+  });
+
+  it.each([
+    '1x',
+    '1x wöchentlich',
+    'bei Bedarf',
+    '5 ml',
+    '500 mg',
+    'Tablette',
+    '1 Tablette morgens',
+    '1/0 Tabletten',
+    '1/ Tablette'
+  ])('still rejects %j', (dose) => {
+    expect(isValidDose(dose)).toBe(false);
+  });
+
+  it('keeps deducting a stored "1 Tablette"', () => {
+    const result = checkAndUpdateDailyDose(
+      [{ name: 'A', count: 20, dose: '1 Tablette' }],
+      new Date(2026, 0, 1).toDateString(),
+      new Date(2026, 0, 4)
+    );
+    expect(result.updatedItems[0].count).toBe(17);
+  });
+
+  it.each(['-1', '-', '1--1', '1-0-1-', '1-0-1-0-1', ' '])('rejects the slot layout %j', (dose) => {
+    expect(isValidDose(dose)).toBe(false);
+    expect(parseDose(dose)).toBe(0);
   });
 });

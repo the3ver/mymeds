@@ -109,4 +109,36 @@ describe('MedDialog.vue', () => {
     expect(confirmedMed.pillSize).toBe('small');
     expect(confirmedMed.color).toBe('deep-orange');
   });
+
+  it.each(['1/0-0-0', '1/-0-0'])('does not save the invalid dose %s and says why', async (dose) => {
+    const wrapper = mountComponent({ med: { name: 'Testmed', count: 10, dose } });
+    wrapper.vm.save();
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.emitted('confirm')).toBeUndefined();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(document.body.textContent).toContain(messages.de.med.doseInvalid);
+  });
+
+  it.each(['1 Tablette', '1-0-1 Tabletten'])('saves the dose %s unchanged', (dose) => {
+    const wrapper = mountComponent({ med: { name: 'Testmed', count: 10, dose } });
+    wrapper.vm.save();
+
+    expect(wrapper.emitted('confirm')[0][0].dose).toBe(dose);
+  });
+
+  it('does not silently save the old value when a slot holds a minus', async () => {
+    const wrapper = mountComponent({ med: { name: 'Testmed', count: 10, dose: '1-0-0' } });
+    const morning = document.querySelectorAll('input[aria-label="Dosis Morgens"]');
+    const input = morning[morning.length - 1];
+    input.value = '-1';
+    input.dispatchEvent(new Event('input'));
+    await wrapper.vm.$nextTick();
+    wrapper.vm.save();
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.emitted('confirm')).toBeUndefined();
+    expect(input.value).toContain('1');
+    expect(document.body.textContent).toContain(messages.de.med.doseInvalid);
+  });
 });
