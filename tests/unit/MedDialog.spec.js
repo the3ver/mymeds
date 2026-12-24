@@ -119,4 +119,11 @@ describe('MedDialog.vue', () => {
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
     expect(document.body.textContent).toContain(messages.de.med.doseInvalid);
   });
+
+  it.each(['1 Tablette', '1-0-1 Tabletten'])('saves the dose %s unchanged', (dose) => {
+    const wrapper = mountComponent({ med: { name: 'Testmed', count: 10, dose } });
+    wrapper.vm.save();
+
+    expect(wrapper.emitted('confirm')[0][0].dose).toBe(dose);
+  });
 });

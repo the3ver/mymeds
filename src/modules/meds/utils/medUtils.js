@@ -1,6 +1,8 @@
-// A slot is empty, a number ("2", "0,5") or a fraction of two numbers ("1/2")
+// A slot is empty, a number ("2", "0,5") or a fraction ("1/2"), optionally followed by a piece unit.
+// Only units that count pieces: "ml" or "mg" say nothing about how many leave the stock.
+const PIECE_UNIT = String.raw`(?:tabletten?|tabl\.?|tbl\.?|stück|stk\.?|kapseln?|kaps\.?|tablets?|capsules?|pills?)`;
 const NUMBER = String.raw`(?:\d+(?:[.,]\d*)?|[.,]\d+)`;
-const SLOT_PATTERN = new RegExp(`^(?:(${NUMBER})(?:/(${NUMBER}))?)?$`);
+const SLOT_PATTERN = new RegExp(`^(?:(${NUMBER})(?:/(${NUMBER}))?(?:\\s*${PIECE_UNIT})?)?$`, 'i');
 
 // NaN or Infinity for anything that is not a usable amount
 const parseSingleDose = (val) => {
